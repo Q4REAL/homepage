@@ -2,11 +2,11 @@ use tiny_http::{Header, Response, Server};
 const INDEX: &str = include_str!("../index.html");
 const CSS: &str = include_str!("../output.css");
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use directories::ProjectDirs;
-use minijinja::{Environment, context};
+use minijinja::{Environment, Value, context, value::Serde};
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Config {
     general: General,
     appearence: Appearence,
@@ -15,11 +15,11 @@ struct Config {
     weather: Weather,
     date: Date,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct General {
     page_name: String,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Appearence {
     background_color: String,
     primary_color: String,
@@ -29,26 +29,32 @@ struct Appearence {
     font_size: u32,
     background_image: String
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Search {
     show_searchbar: bool,
     search_engines: Vec<[String; 2]>
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Bookmarks {
     show_bookmarks: bool,
-    bookmarks: Vec<[String; 2]>
+    bookmarks: Vec<Bookmark>
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
+struct Bookmark {
+    name: String,
+    url: String,
+}
+#[derive(Deserialize, Serialize)]
 struct Weather {
     show_weather: bool
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Date {
     show_date: bool,
     format: String,
 }
 
+// locates the apropriate config folder and loads the TOML it as a struct.
 fn read_config() -> Option<Config> {
     if let Some(pd) = ProjectDirs::from("dev",  "q4r", "homepage") {
         let d = pd.config_dir();
@@ -62,6 +68,7 @@ fn read_config() -> Option<Config> {
     }
 }
 
+// fill in the HTML template using minijinja and the TOML config
 fn build_html(config: Config) -> Option<String> {
     let mut env = Environment::new();
     if let Ok(_) = env.add_template("index.html", INDEX) {
@@ -73,6 +80,7 @@ fn build_html(config: Config) -> Option<String> {
                 secondary => config.appearence.secondary_color.as_str(),
                 background => config.appearence.background_color.as_str(),
                 primary => config.appearence.primary_color.as_str(),
+                bookmarks => Value::from(Serde(&config.bookmarks.bookmarks)),
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
@@ -86,6 +94,7 @@ fn main() {
             // bit of serving stuff
             let server = Server::http("127.0.0.1:8000").map_err(std::io::Error::other).expect("Error: Failed to start server.");
             for request in server.incoming_requests() {
+                // routes
                 match request.url() {
                     "/" => request.respond(Response::from_string(html.clone().unwrap())
                         .with_header(Header::from_bytes(
@@ -102,7 +111,6 @@ fn main() {
             }
         } else {
             println!("Error: Failed to build html. Check that homepage.toml exists and is properly formated.");
-
         }
     } else {
         println!("Error: Failed to read config. Check that homepage.toml exists and is properly formated.");

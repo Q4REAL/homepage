@@ -21,7 +21,10 @@ search_engines = [
 [bookmarks]
 show_bookmarks = true
 bookmarks = [
-    ["Homepage Github", "https://github.com/Q4REAL/homepage"]
+    ["Homepage Github", "https://github.com/Q4REAL/homepage"],
+    ["Google Search", "https://www.google.com/search?q="], 
+    ["DuckDuckGo", "https://duckduckgo.com/?q="], 
+    ["Kagi Search", "https://kagi.com/search?q="]
 ]
 
 [weather]
