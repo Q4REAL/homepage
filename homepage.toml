@@ -2,6 +2,8 @@
 page_name = "New Tab"
 
 [appearence]
+button_border = 0
+container_border = 1
 background_color = "#001e29"
 primary_color = "#003843"
 secondary_color = "#001e29"
@@ -11,7 +13,7 @@ font_size = 12
 background_image = " "
 
 [search]
-show_searchbar = true
+show_search = true
 search_engines = [
     ["Google Search", "https://www.google.com/search?q="], 
     ["DuckDuckGo", "https://duckduckgo.com/?q="], 
@@ -22,9 +24,6 @@ search_engines = [
 show_bookmarks = true
 bookmarks = [
     ["Homepage Github", "https://github.com/Q4REAL/homepage"],
-    ["Google Search", "https://www.google.com/search?q="], 
-    ["DuckDuckGo", "https://duckduckgo.com/?q="], 
-    ["Kagi Search", "https://kagi.com/search?q="]
 ]
 
 [weather]

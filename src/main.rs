@@ -21,6 +21,8 @@ struct General {
 }
 #[derive(Deserialize, Serialize)]
 struct Appearence {
+    button_border: u32,
+    container_border: u32,
     background_color: String,
     primary_color: String,
     secondary_color: String,
@@ -31,7 +33,7 @@ struct Appearence {
 }
 #[derive(Deserialize, Serialize)]
 struct Search {
-    show_searchbar: bool,
+    show_search: bool,
     search_engines: Vec<[String; 2]>
 }
 #[derive(Deserialize, Serialize)]
@@ -73,14 +75,20 @@ fn build_html(config: Config) -> Option<String> {
     let mut env = Environment::new();
     if let Ok(_) = env.add_template("index.html", INDEX) {
         if let Ok(t) = env.get_template("index.html") {
+            let show_search: String = if config.search.show_search {String::from("flex")} else {String::from("hidden")};
+            let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
             if let Ok(s) = t.render(context!(
                 text_color => config.appearence.text_color.as_str(),
+                show_search => show_search,
+                show_bookmarks => show_bookmarks,
                 page_name => config.general.page_name.as_str(),
                 accent => config.appearence.accent_color.as_str(),
                 secondary => config.appearence.secondary_color.as_str(),
                 background => config.appearence.background_color.as_str(),
                 primary => config.appearence.primary_color.as_str(),
                 bookmarks => Value::from(Serde(&config.bookmarks.bookmarks)),
+                button_border => config.appearence.button_border,
+                container_border => config.appearence.container_border,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
