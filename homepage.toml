@@ -1,0 +1,36 @@
+[apearence]
+background_color = ""
+secondary_color = ""
+accent_color = ""
+font_size = ""
+background_image = ""
+
+[search]
+show_searchbar = true
+search_engines = [
+    ["Google Search", "https://www.google.com/search?q="], 
+    ["DuckDuckGo", "https://duckduckgo.com/?q="], 
+    ["Kagi Search", "https://kagi.com/search?q="]
+]
+
+[bookmarks]
+show_bookmarks = true
+bookmarks = [
+    ["Homepage Github", "https://github.com/Q4REAL/homepage"]
+]
+
+[weather]
+# Open-meteo
+show_weather = false
+
+[date]
+show_date = true
+# M means the number of the month
+# MM means the first three letters of the month
+# MMM means the full name
+# YY means the last two digits of the year
+# YYY means the full year
+# D means the day number
+# DD means the first three letters
+# DDD means the full name
+format = "MMM-D-YYY"
