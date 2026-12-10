@@ -1,7 +1,12 @@
+[general]
+page_name = "New Tab"
+
 [appearence]
-background_color = " "
-secondary_color = "#999999"
-accent_color = "#999999"
+background_color = "#001e29"
+primary_color = "#003843"
+secondary_color = "#001e29"
+accent_color = "#ffd6a7"
+text_color = "#ffd6a7"
 font_size = 12
 background_image = " "
 

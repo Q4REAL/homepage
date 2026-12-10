@@ -8,6 +8,7 @@ use minijinja::{Environment, context};
 
 #[derive(Deserialize)]
 struct Config {
+    general: General,
     appearence: Appearence,
     search: Search,
     bookmarks: Bookmarks,
@@ -15,10 +16,16 @@ struct Config {
     date: Date,
 }
 #[derive(Deserialize)]
+struct General {
+    page_name: String,
+}
+#[derive(Deserialize)]
 struct Appearence {
     background_color: String,
+    primary_color: String,
     secondary_color: String,
     accent_color: String,
+    text_color: String,
     font_size: u32,
     background_image: String
 }
@@ -60,8 +67,12 @@ fn build_html(config: Config) -> Option<String> {
     if let Ok(_) = env.add_template("index.html", INDEX) {
         if let Ok(t) = env.get_template("index.html") {
             if let Ok(s) = t.render(context!(
-                search_border => config.appearence.accent_color.clone().as_str(),
-                search_background => config.appearence.accent_color.clone().as_str()
+                text_color => config.appearence.text_color.as_str(),
+                page_name => config.general.page_name.as_str(),
+                accent => config.appearence.accent_color.as_str(),
+                secondary => config.appearence.secondary_color.as_str(),
+                background => config.appearence.background_color.as_str(),
+                primary => config.appearence.primary_color.as_str(),
             )) { Some(s) } else { None }
         } else { None }
     } else { None }

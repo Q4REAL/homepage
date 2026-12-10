@@ -1,17 +1,46 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Homepage</title>
+    <title>{{ page_name }}</title>
     <link rel="stylesheet" href="/output.css">
 
     <style>
-    container {
-        border-color: {{ search_border }};
-        background-color: {{ search_background }};
+    .container {
+        border-color: {{ accent }};
+        background-color: {{ secondary }};
+    }
+    body {
+        background-color: {{ background }};
+        color: {{ text_color }};
+    }
+    .btn {
+        border-color: {{ accent }};
+        background-color: {{ primary }};
+    }
+    .btn:hover {
+        background-color: color-mix(in srgb, {{ secondary }} 80%, white);
+    }
+    input[type="text"] {
+      appearance: none;
+      -webkit-appearance: none;
+    
+      border: none;
+      outline: none;
+      background: none;
+      box-shadow: none;
+    
+      font: inherit;
+      color: inherit;
+    
+      padding: 0;
+      margin: 0;
     }
     </style>
 </head>
 <body class="flex flex-col justify-center items-center h-dvh">
-    <div class="h-15 w-1/2 rounded-full container border"></div>
+    <div class="h-15 w-1/2 rounded-full container border flex p-2 pl-4 gap-1">
+        <input type="text" placeholder="Search the Web" class="w-full"/>
+        <button class="btn rounded-full w-20">Search</button>
+    </div>
 </body>
 </html>
