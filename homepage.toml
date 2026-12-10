@@ -1,9 +1,9 @@
-[apearence]
-background_color = ""
-secondary_color = ""
-accent_color = ""
-font_size = ""
-background_image = ""
+[appearence]
+background_color = " "
+secondary_color = "#999999"
+accent_color = "#999999"
+font_size = 12
+background_image = " "
 
 [search]
 show_searchbar = true

@@ -1,20 +1,23 @@
 use tiny_http::{Header, Response, Server};
 const INDEX: &str = include_str!("../index.html");
+const CSS: &str = include_str!("../output.css");
+
 use serde::Deserialize;
 use directories::ProjectDirs;
 use minijinja::{Environment, context};
 
 #[derive(Deserialize)]
 struct Config {
-    apearence: Apearence,
+    appearence: Appearence,
     search: Search,
     bookmarks: Bookmarks,
     weather: Weather,
     date: Date,
 }
 #[derive(Deserialize)]
-struct Apearence {
+struct Appearence {
     background_color: String,
+    secondary_color: String,
     accent_color: String,
     font_size: u32,
     background_image: String
@@ -52,19 +55,43 @@ fn read_config() -> Option<Config> {
     }
 }
 
-
+fn build_html(config: Config) -> Option<String> {
+    let mut env = Environment::new();
+    if let Ok(_) = env.add_template("index.html", INDEX) {
+        if let Ok(t) = env.get_template("index.html") {
+            if let Ok(s) = t.render(context!(
+                search_border => config.appearence.accent_color.clone().as_str(),
+                search_background => config.appearence.accent_color.clone().as_str()
+            )) { Some(s) } else { None }
+        } else { None }
+    } else { None }
+}
 
 fn main() {
-    if !read_config().is_none() {
-        // bit of serving stuff
-        let server = Server::http("127.0.0.1:8000").map_err(std::io::Error::other).expect("Error: Failed to start server.");
-        for request in server.incoming_requests() {
-            let response = Response::from_string(INDEX)
-                .with_header(Header::from_bytes(
-                             "Content-Type",
-                 "text/html; charset=utf-8",
-            ).unwrap());
-            request.respond(response).unwrap();
+    let config = read_config();
+    if !config.is_none() {
+        let html = build_html(config.unwrap());
+        if !html.is_none() {
+            // bit of serving stuff
+            let server = Server::http("127.0.0.1:8000").map_err(std::io::Error::other).expect("Error: Failed to start server.");
+            for request in server.incoming_requests() {
+                match request.url() {
+                    "/" => request.respond(Response::from_string(html.clone().unwrap())
+                        .with_header(Header::from_bytes(
+                                     "Content-Type",
+                         "text/html; charset=utf-8",
+                        ).unwrap())).unwrap(),
+                    "/output.css" => request.respond(Response::from_string(CSS)
+                        .with_header(Header::from_bytes(
+                                     "Content-Type",
+                         "text/css; charset=utf-8",
+                        ).unwrap())).unwrap(),
+                    _ => request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap(),
+                } 
+            }
+        } else {
+            println!("Error: Failed to build html. Check that homepage.toml exists and is properly formated.");
+
         }
     } else {
         println!("Error: Failed to read config. Check that homepage.toml exists and is properly formated.");
