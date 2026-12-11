@@ -8,21 +8,21 @@ use minijinja::{Environment, Value, context, value::Serde};
 
 use std::{path::Path, fs::File};
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Config {
     general: General,
     appearence: Appearence,
     search: Search,
     bookmarks: Bookmarks,
     weather: Weather,
-    date: Date,
+    datetime: DateTime,
     hero: Hero,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct General {
     page_name: String,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Appearence {
     button_border: u32,
     container_border: u32,
@@ -36,31 +36,37 @@ struct Appearence {
     container_border_style: String,
     button_border_style: String,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Search {
     show_search: bool,
-    search_engines: Vec<[String; 2]>
+    search_engines: Vec<SearchEngine>
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
+struct SearchEngine {
+    name: String,
+    url: String,
+}
+#[derive(Deserialize, Serialize, Debug)]
 struct Bookmarks {
     show_bookmarks: bool,
     bookmarks: Vec<Bookmark>
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Bookmark {
     name: String,
     url: String,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Weather {
     show_weather: bool
 }
-#[derive(Deserialize, Serialize)]
-struct Date {
+#[derive(Deserialize, Serialize, Debug)]
+struct DateTime {
     show_date: bool,
+    show_time: bool,
     format: String,
 }
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, Debug)]
 struct Hero {
     show_hero_text: bool,
     show_hero_image: bool,
@@ -99,9 +105,19 @@ fn build_html(config: &Config) -> Option<String> {
             let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
             let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")}
                 else {String::new()};
-            let show_hero_text_above = if config.hero.hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
+            let hero_text_above = if config.hero.hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
             let hero_margin: String = if config.hero.show_hero_image || config.hero.show_hero_text {String::from("h-6")} else {String::new()};
             let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-6")} else {String::new()};
+
+            let cshow_search = if config.search.show_search {String::from("checked")} else {String::new()};
+            let cshow_bookmarks = if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()};
+            let cshow_weather = if config.weather.show_weather {String::from("checked")} else {String::new()};
+            let cshow_date = if config.datetime.show_date {String::from("checked")} else {String::new()};
+            let cshow_time = if config.datetime.show_time {String::from("checked")} else {String::new()};
+            let cshow_hero_text = if config.hero.show_hero_text {String::from("checked")} else {String::new()};
+            let cshow_hero_image = if config.hero.show_hero_image {String::from("checked")} else {String::new()};
+            let chero_text_above: String = if config.hero.hero_text_above {String::from("checked")} else {String::new()};
+
             if let Ok(s) = t.render(context!(
                 text_color => config.appearence.text_color.as_str(),
                 show_search => show_search,
@@ -120,21 +136,39 @@ fn build_html(config: &Config) -> Option<String> {
                 hero_margin => hero_margin,
                 show_hero_text => show_hero_text,
                 hero_text => config.hero.hero_text.as_str(),
-                show_hero_text_above => show_hero_text_above,
+                hero_text_above => hero_text_above,
                 hero_margin_above => hero_margin_above,
+                config => Value::from(Serde(&config)),
+                cshow_search => cshow_search,
+                cshow_bookmarks => cshow_bookmarks,
+                cshow_weather => cshow_weather,
+                cshow_time => cshow_time,
+                cshow_date => cshow_date,
+                cshow_hero_text => cshow_hero_text,
+                cshow_hero_image => cshow_hero_image,
+                chero_text_above => chero_text_above,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
 }
 
-fn main() {
+fn write_to_toml(json: &serde_json::Value) {
+    if let Some(pd) = ProjectDirs::from("dev",  "q4r", "homepage") {
+        let d = pd.config_dir();
+        let toml = toml::to_string_pretty(json).expect("Error: Failed to convert JSON to TOML");
+        std::fs::write(d.join("homepage.toml"), toml).expect("Error: Failed to write config to homepage.toml");
+    }
+}
+
+fn start_server() {
+    let mut restart = false;
     let config = read_config();
     if !config.is_none() {
         let html = build_html(config.as_ref().unwrap());
         if !html.is_none() {
             // bit of serving stuff
             let server = Server::http("127.0.0.1:8000").map_err(std::io::Error::other).expect("Error: Failed to start server.");
-            for request in server.incoming_requests() {
+            for mut request in server.incoming_requests() {
                 // routes
                 match request.url() {
                     "/" => request.respond(Response::from_string(html.clone().unwrap())
@@ -152,6 +186,17 @@ fn main() {
                                      "Content-Type",
                          get_hero_mime(config.as_ref().unwrap()),
                         ).unwrap())).unwrap(),
+                    "/api/update_toml" => {
+                        // js post -> const data -> body -> serialize to toml -> reload config -> refresh page
+                        let mut body = String::new();
+                        request.as_reader().read_to_string(&mut body).unwrap();
+                        write_to_toml(&serde_json::from_str(body.as_str()).expect("Error: Failed to serialize settings JSON"));
+                        request.respond(
+                            Response::empty(200)
+                        ).unwrap();
+                        restart = true;
+                        break
+                    }
                     _ => request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap(),
                 } 
             }
@@ -161,4 +206,12 @@ fn main() {
     } else {
         println!("Error: Failed to read config. Check that homepage.toml exists and is properly formated.");
     }
+    if restart {
+        start_server()
+    } else {}
+}
+
+fn main() {
+    // TODO: Vector support in settings, custom fonts, rotating hero text, Search, and favicons
+    start_server()
 }

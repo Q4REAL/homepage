@@ -21,6 +21,15 @@
         border-width: {{ button_border }}px;
         border-style: {{ button_border_style }};
     }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
     .btn:hover {
         background-color: color-mix(in srgb, {{ secondary }} 80%, white);
     }
@@ -44,9 +53,15 @@
         overflow: hidden;
         overscroll-behavior: none;
     }
+    input[type="checkbox"] {
+        accent-color: {{ primary }};
+        width: 18px;
+        height: 18px;
+    }
     </style>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+          const apply = document.getElementById("apply");
           const b1 = document.getElementById("bar-tog");
           const b2 = document.getElementById("set-tog");
           const settings = document.getElementById("settings");
@@ -58,17 +73,229 @@
           b2.addEventListener("click", () => {
             settings.classList.toggle("hidden");
             settings.classList.toggle("flex");
+            document.getElementById("set-form").reset();
+          });
+          apply.addEventListener("click", async () => {
+            const config = {
+                  general: {
+                      page_name: document.getElementById("page_name").value
+                  },
+                  appearence: {
+                      button_border: document.getElementById("button_border").valueAsNumber,
+                      container_border: document.getElementById("container_border").valueAsNumber,
+                      background_color: document.getElementById("background_color").value,
+                      primary_color: document.getElementById("primary_color").value,
+                      secondary_color: document.getElementById("secondary_color").value,
+                      accent_color: document.getElementById("accent_color").value,
+                      text_color: document.getElementById("text_color").value,
+                      font_size: document.getElementById("font_size").valueAsNumber,
+                      background_image: document.getElementById("background_image").value,
+                      container_border_style: document.getElementById("container_border_style").value,
+                      button_border_style: document.getElementById("button_border_style").value
+                  },
+                  search: {
+                      show_search: document.getElementById("show_search").checked,
+                      search_engines: [{% for engine in config.search.search_engines %} ["{{ engine.name }}", "{{ engine.url|safe }}"]{% if not loop.last %},{% endif %}{% endfor %}]
+                  },
+                  bookmarks: {
+                      show_bookmarks: document.getElementById("show_bookmarks").checked,
+                      bookmarks: [{% for bookmark in config.bookmarks.bookmarks %} ["{{ bookmark.name }}", "{{ bookmark.url|safe }}"]{% if not loop.last %},{% endif %}{% endfor %}]
+                  },
+                  weather: {
+                      show_weather: document.getElementById("show_weather").checked
+                  },
+                  datetime: {
+                      show_date: document.getElementById("show_date").checked,
+                      show_time: document.getElementById("show_time").checked,
+                      format: document.getElementById("format").value
+                  },
+                  hero: {
+                      show_hero_text: document.getElementById("show_hero_text").checked,
+                      show_hero_image: document.getElementById("show_hero_image").checked,
+                      hero_image: document.getElementById("hero_image").value,
+                      hero_text: document.getElementById("hero_text").value,
+                      hero_text_above: document.getElementById("hero_text_above").checked
+                  }
+              }
+              await fetch("/api/update_toml", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(config)
+              });
           });
         });
     </script>
 </head>
 <body class="flex flex-col justify-center items-center h-dvh overflow-hidden">
     <div id="settings" class="h-dvh w-full bg-black/25 justify-center hidden items-center fixed inset-0 top-0 left-0 z-3">
-        <div class="container w-1/2 h-2/3 rounded-xl min-h-0 overflow-y-auto">
-            <div class="w-full sticky top-0 flex justify-end">
+        <div class="container w-1/2 h-2/3 rounded-xl min-h-0 overflow-y-auto overscroll-y-none">
+            <div class="w-full sticky top-0 flex justify-between">
+                <button id="apply" class="m-2 p-2 btn rounded-xl">Apply</button>
                 <button id="set-tog" class="btn rounded-xl p-2 m-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
             </div>
-            <div class="h-full flex justify-center items-center"><p>Settings comming soon. For now, edit homepage.toml</p></div>
+            <div class="h-full flex flex-col items-center">
+                <form id="set-form" class="w-2/3 gap-2 flex flex-col">
+                    <div class="my-2">
+                        <p class="text-2xl">General</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Page Name</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="page_name" type="text" value="{{ config.general.page_name }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Appearence</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Button Border Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="button_border" type="number" value="{{ config.appearence.button_border }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Container Border Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="container_border" type="number" value="{{ config.appearence.container_border }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Background Color</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="background_color" type="text" value="{{ config.appearence.background_color }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Primary Color</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="primary_color" type="text" value="{{ config.appearence.primary_color }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Secondary Color</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="secondary_color" type="text" value="{{ config.appearence.secondary_color }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Accent Color</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="accent_color" type="text" value="{{ config.appearence.accent_color }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Text Color</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="text_color" type="text" value="{{ config.appearence.text_color }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Font Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="font_size" type="number" value="{{ config.appearence.font_size }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Background Image</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="background_image" type="text" value="{{ config.appearence.background_image }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Container Border Style</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="container_border_style" type="text" value="{{ config.appearence.container_border_style }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Button Border Style</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="button_border_style" type="text" value="{{ config.appearence.button_border_style }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Search</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Search</p>
+                        <input id="show_search" type="checkbox" {{ cshow_search }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Search Engines</p>
+                        <p class="text-nowrap text-lg text-right">Must be changed in the TOML</p>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Bookmarks</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Bookmarks</p>
+                        <input id="show_bookmarks" type="checkbox" {{ cshow_bookmarks }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Bookmarks</p>
+                        <p class="text-nowrap text-lg text-right">Must be changed in the TOML</p>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Weather</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Weather</p>
+                        <input id="show_weather" type="checkbox" {{ cshow_weather }}>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Date And Time</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Date</p>
+                        <input id="show_date" type="checkbox" {{ cshow_date }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Time</p>
+                        <input id="show_time" type="checkbox" {{ cshow_time }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Date Format</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="format" type="text" value="{{ config.datetime.format }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="my-2">
+                        <p class="text-2xl">Hero</p>
+                        <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Hero Text</p>
+                        <input id="show_hero_text" type="checkbox" {{ cshow_hero_text }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Hero Text</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="hero_text" type="text" value="{{ config.hero.hero_text }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Hero Text Above</p>
+                        <input id="hero_text_above" type="checkbox" {{ chero_text_above }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Show Hero Image</p>
+                        <input id="show_hero_image" type="checkbox">
+                    </div>
+                    <div class="flex h-fit justify-between gap-3" {{ cshow_hero_image }}>
+                        <p class="text-nowrap text-lg">Hero Image</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 flex-1">
+                            <input id="hero_image" type="text" value="{{ config.hero.hero_image }}" class="w-full">
+                        </div>
+                    </div>
+                    <div class="h-10"></div>
+                </form>
+            </div>
         </div>
     </div>
     <div class="top-0 left-0 absolute z-2 flex justify-between w-full p-2">
@@ -78,7 +305,7 @@
         <div class="flex">
         </div>
     </div>
-    <p class="text-center w-1/2 text-6xl {{ show_hero_text_above }}">{{ hero_text }}</p>
+    <p class="text-center w-1/2 text-6xl {{ hero_text_above }}">{{ hero_text }}</p>
     <div class="{{ hero_margin_above }}"></div>
     <div class="w-1/2  flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
     <p class="text-center w-1/2 text-6xl {{ show_hero_text }}">{{ hero_text }}</p>

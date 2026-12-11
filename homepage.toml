@@ -17,7 +17,7 @@ button_border_style = "dashed"
 [hero]
 show_hero_text = true
 show_hero_image = false
-hero_image = ""
+hero_image = "/home/trey/q4r.svg"
 hero_text = "Homepage"
 hero_text_above = false
 
@@ -39,8 +39,9 @@ bookmarks = [
 # Open-meteo
 show_weather = false
 
-[date]
+[datetime]
 show_date = true
+show_time = true
 # M means the number of the month
 # MM means the first three letters of the month
 # MMM means the full name
