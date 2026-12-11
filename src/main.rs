@@ -95,10 +95,13 @@ fn build_html(config: &Config) -> Option<String> {
     if let Ok(_) = env.add_template("index.html", INDEX) {
         if let Ok(t) = env.get_template("index.html") {
             let show_search: String = if config.search.show_search {String::from("flex")} else {String::from("hidden")};
+            let show_hero_text: String = if config.hero.show_hero_text && !config.hero.hero_text_above {String::from("block")} else {String::from("hidden")};
             let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
             let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")}
                 else {String::new()};
-            let hero_margin: String = if config.hero.show_hero_image && !config.hero.show_hero_text {String::from("mb-8")} else {String::new()};
+            let show_hero_text_above = if config.hero.hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
+            let hero_margin: String = if config.hero.show_hero_image || config.hero.show_hero_text {String::from("h-6")} else {String::new()};
+            let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-6")} else {String::new()};
             if let Ok(s) = t.render(context!(
                 text_color => config.appearence.text_color.as_str(),
                 show_search => show_search,
@@ -115,6 +118,10 @@ fn build_html(config: &Config) -> Option<String> {
                 button_border_style => config.appearence.button_border_style.as_str(),
                 hero_image => show_hero_image,
                 hero_margin => hero_margin,
+                show_hero_text => show_hero_text,
+                hero_text => config.hero.hero_text.as_str(),
+                show_hero_text_above => show_hero_text_above,
+                hero_margin_above => hero_margin_above,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }

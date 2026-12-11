@@ -39,10 +39,50 @@
       padding: 0;
       margin: 0;
     }
+    html, body, #settings {
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
     </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const b1 = document.getElementById("bar-tog");
+          const b2 = document.getElementById("set-tog");
+          const settings = document.getElementById("settings");
+          
+          b1.addEventListener("click", () => {
+            settings.classList.toggle("hidden");
+            settings.classList.toggle("flex");
+          });
+          b2.addEventListener("click", () => {
+            settings.classList.toggle("hidden");
+            settings.classList.toggle("flex");
+          });
+        });
+    </script>
 </head>
-<body class="flex flex-col justify-center items-center h-dvh">
-    <div class="w-1/2 {{ hero_margin }} flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
+<body class="flex flex-col justify-center items-center h-dvh overflow-hidden">
+    <div id="settings" class="h-dvh w-full bg-black/25 justify-center hidden items-center fixed inset-0 top-0 left-0 z-3">
+        <div class="container w-1/2 h-2/3 rounded-xl min-h-0 overflow-y-auto">
+            <div class="w-full sticky top-0 flex justify-end">
+                <button id="set-tog" class="btn rounded-xl p-2 m-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
+            </div>
+            <div class="h-full flex justify-center items-center"><p>Settings comming soon. For now, edit homepage.toml</p></div>
+        </div>
+    </div>
+    <div class="top-0 left-0 absolute z-2 flex justify-between w-full p-2">
+        <div class="flex">
+            <button id="bar-tog" class="btn rounded-xl justify-center align-middle items-center p-1"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"></path></svg></button>
+        </div>
+        <div class="flex">
+        </div>
+    </div>
+    <p class="text-center w-1/2 text-6xl {{ show_hero_text_above }}">{{ hero_text }}</p>
+    <div class="{{ hero_margin_above }}"></div>
+    <div class="w-1/2  flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
+    <p class="text-center w-1/2 text-6xl {{ show_hero_text }}">{{ hero_text }}</p>
+    <div class="{{ hero_margin }}"></div>
     <div class="h-15 w-1/2 rounded-full container {{ show_search }} p-2 pl-4 gap-1">
         <input type="text" placeholder="Search the Web" class="w-full"/>
         <button class="btn rounded-full w-15 flex justify-center items-center align-middle"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></button>

@@ -2,7 +2,7 @@
 page_name = "New Tab"
 
 [appearence]
-button_border = 1
+button_border = 0
 container_border = 1
 background_color = "#001e29"
 primary_color = "#003843"
@@ -17,8 +17,8 @@ button_border_style = "dashed"
 [hero]
 show_hero_text = true
 show_hero_image = false
-hero_image = "/home/trey/q4r.svg"
-hero_text = " "
+hero_image = ""
+hero_text = "Homepage"
 hero_text_above = false
 
 [search]
