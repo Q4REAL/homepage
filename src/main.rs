@@ -14,8 +14,7 @@ struct Config {
     appearence: Appearence,
     search: Search,
     bookmarks: Bookmarks,
-    weather: Weather,
-    datetime: DateTime,
+    dtw: DTW,
     hero: Hero,
 }
 #[derive(Deserialize, Serialize, Debug)]
@@ -40,12 +39,7 @@ struct Appearence {
 #[derive(Deserialize, Serialize, Debug)]
 struct Search {
     show_search: bool,
-    search_engines: Vec<SearchEngine>
-}
-#[derive(Deserialize, Serialize, Debug)]
-struct SearchEngine {
-    name: String,
-    url: String,
+    search_engine: String
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Bookmarks {
@@ -58,14 +52,18 @@ struct Bookmark {
     url: String,
 }
 #[derive(Deserialize, Serialize, Debug)]
-struct Weather {
-    show_weather: bool
-}
-#[derive(Deserialize, Serialize, Debug)]
-struct DateTime {
+struct DTW {
     show_date: bool,
     show_time: bool,
-    format: String,
+    show_weather: bool,
+    date_format: String,
+    time_format: String,
+    date_location: String,
+    weather_location: String,
+    time_location: String,
+    hour24: bool,
+    show_separator: bool,
+    dtw_font_size: u32,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Hero {
@@ -81,6 +79,7 @@ fn read_config() -> Option<Config> {
     if let Some(pd) = ProjectDirs::from("dev",  "q4r", "homepage") {
         let d = pd.config_dir();
         if let Ok(t) = std::fs::read_to_string(d.join("homepage.toml")) {
+            if toml::from_str::<Config>(&t).is_err() { println!("Config Error: {}", toml::from_str::<Config>(&t).unwrap_err().message())}
             if let Ok(c) = toml::from_str(&t) { Some(c) } else { None }
         } else {
             None
@@ -112,13 +111,58 @@ fn build_html(config: &Config) -> Option<String> {
             
             let cshow_search = if config.search.show_search {String::from("checked")} else {String::new()};
             let cshow_bookmarks = if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()};
-            let cshow_weather = if config.weather.show_weather {String::from("checked")} else {String::new()};
-            let cshow_date = if config.datetime.show_date {String::from("checked")} else {String::new()};
-            let cshow_time = if config.datetime.show_time {String::from("checked")} else {String::new()};
+            let cshow_weather = if config.dtw.show_weather {String::from("checked")} else {String::new()};
+            let cshow_date = if config.dtw.show_date {String::from("checked")} else {String::new()};
+            let cshow_time = if config.dtw.show_time {String::from("checked")} else {String::new()};
             let cshow_hero_text = if config.hero.show_hero_text {String::from("checked")} else {String::new()};
             let cshow_hero_image = if config.hero.show_hero_image {String::from("checked")} else {String::new()};
             let chero_text_above: String = if config.hero.hero_text_above {String::from("checked")} else {String::new()};
+            let cshow_separator: String = if config.dtw.show_separator {String::from("checked")} else {String::new()};
+            let chour24: String = if config.dtw.hour24 {String::from("checked")} else {String::new()};
 
+            let show_separator_tr1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")};
+            let show_separator_tr2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")};
+            let show_separator_bl1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")};
+            let show_separator_bl2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")};
+            let show_separator_br1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")};
+            let show_separator_br2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")};
+            let show_separator_cm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")};
+            let show_separator_cm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")};
+            let show_separator_bm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")};
+            let show_separator_bm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")};
+            let show_separator_tm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
+            let show_separator_tm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
+
+            let date_id = match config.dtw.date_location.as_str() {
+                "top-right" => String::from("tr-date"),
+                "top-middle" => String::from("tm-date"),
+                "bottom-middle" => String::from("bm-date"),
+                "center-middle" => String::from("cm-date"),
+                "bottom-left" => String::from("bl-date"),
+                "bottom-right" => String::from("br-date"),
+                _ => String::from("")
+            };
+
+            let time_id = match config.dtw.time_location.as_str() {
+                "top-right" => String::from("tr-time"),
+                "top-middle" => String::from("tm-time"),
+                "bottom-middle" => String::from("bm-time"),
+                "center-middle" => String::from("cm-time"),
+                "bottom-left" => String::from("bl-time"),
+                "bottom-right" => String::from("br-time"),
+                _ => String::from("")
+            };
+
+            let weather_id = match config.dtw.weather_location.as_str() {
+                "top-right" => String::from("tr-weather"),
+                "top-middle" => String::from("tm-weather"),
+                "bottom-middle" => String::from("bm-weather"),
+                "center-middle" => String::from("cm-weather"),
+                "bottom-left" => String::from("bl-weather"),
+                "bottom-right" => String::from("br-weather"),
+                _ => String::from("")
+            };
+                
             if let Ok(s) = t.render(context!(
                 text_color => config.appearence.text_color.as_str(),
                 show_search => show_search,
@@ -148,6 +192,23 @@ fn build_html(config: &Config) -> Option<String> {
                 cshow_hero_text => cshow_hero_text,
                 cshow_hero_image => cshow_hero_image,
                 chero_text_above => chero_text_above,
+                cshow_separator => cshow_separator,
+                chour24 => chour24,
+                show_separator_br1 => show_separator_br1,
+                show_separator_br2 => show_separator_br2,
+                show_separator_cm1 => show_separator_cm1,
+                show_separator_cm2 => show_separator_cm2,
+                show_separator_bl1 => show_separator_bl1,
+                show_separator_bl2 => show_separator_bl2,
+                show_separator_bm1 => show_separator_bm1,
+                show_separator_bm2 => show_separator_bm2,
+                show_separator_tm1 => show_separator_tm1,
+                show_separator_tm2 => show_separator_tm2,
+                show_separator_tr1 => show_separator_tr1,
+                show_separator_tr2 => show_separator_tr2,
+                weather_id => weather_id,
+                date_id => date_id,
+                time_id => time_id,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
@@ -216,12 +277,14 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: Vector support in settings, custom fonts, rotating hero text, Search, and favicons
+    // TODO: custom fonts, rotating hero text, Search, and favicons, adaptive margins, dropdowns, cards
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
     // 3) add a menu to the settings dialog
     // 4) add values to build_html()
     // 5) add keys to homepage.toml
+    // 
+    // bookmarks: see comment on config js object bookmark field
     while start_server() != false {}
 }

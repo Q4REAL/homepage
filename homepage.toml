@@ -10,7 +10,8 @@ secondary_color = "#001e29"
 accent_color = "#ffd6a7"
 text_color = "#ffd6a7"
 font_size = 12
-background_image = " "
+background_image = ""
+show_background_image = false
 container_border_style = "dashed"
 button_border_style = "dashed"
 
@@ -23,11 +24,7 @@ hero_text_above = false
 
 [search]
 show_search = true
-search_engines = [
-    ["Google Search", "https://www.google.com/search?q="], 
-    ["DuckDuckGo", "https://duckduckgo.com/?q="], 
-    ["Kagi Search", "https://kagi.com/search?q="]
-]
+search_engine = "https://duckduckgo.com/?q="
 
 [bookmarks]
 show_bookmarks = true
@@ -35,19 +32,25 @@ bookmarks = [
     ["Homepage Github", "https://github.com/Q4REAL/homepage"],
 ]
 
-[weather]
-# Open-meteo
-show_weather = false
-
-[datetime]
-show_date = true
+[dtw]
+show_date = false
 show_time = true
-# M means the number of the month
-# MM means the first three letters of the month
-# MMM means the full name
-# YY means the last two digits of the year
-# YYY means the full year
-# D means the day number
-# DD means the first three letters
-# DDD means the full name
-format = "MMM-D-YYY"
+show_weather = false
+# full: Saturday, April 8, 2026
+# long: April 8, 2026
+# medium: Apr 8, 26
+# short: 4/8/26
+date_format = "long"
+# full: 12:03:34 PM Eastern Standard Time
+# long: 12:03:34 PM EST
+# medium: 12:03:34 PM
+# short: 12:03 PM
+time_format = "short"
+hour24 = false
+show_separator = true
+dtw_font_size = 30
+
+# top-right, bottom-left, bottom-right, center-middle, bottom-middle, top-middle
+date_location = "bottom-right"
+time_location = "top-right"
+weather_location = "bottom-left"
