@@ -62,6 +62,11 @@
     </style>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+          const url = "{{ config.search.search_engine | safe }}";
+          document.getElementById("searchb").addEventListener("click", () => {
+              window.location.href = url.trim() + encodeURIComponent(document.getElementById("searcht").value);
+          });
+          
           const timeFormatter = new Intl.DateTimeFormat(undefined, {
               timeStyle: "{{ config.dtw.time_format }}",
               hour12: !{{ config.dtw.hour24 | lower }}
@@ -130,12 +135,13 @@
                   },
                   search: {
                       show_search: document.getElementById("show_search").checked,
-                      search_engine: document.getElementById("search_engine").value
+                      search_engine: document.getElementById("search_engine").value,
+                      search_margin: document.getElementById("search_margin").valueAsNumber
                   },
                   bookmarks: {
                       show_bookmarks: document.getElementById("show_bookmarks").checked,
-                      // split commas and semicolons so a text box can enter bookmarks in <name>, <url>; <name>, <url> form
-                      bookmarks: document.getElementById("bookmarks").value.split(";").map(i1 => i1.split(",").map(i2 => i2.trim()).filter(i2 => i2 !== "")).filter(i1 => i1 !== "")
+                      bookmarks: document.getElementById("bookmarks").value.split(";").map(i1 => i1.split(",").map(i2 => i2.trim()).filter(i2 => i2 !== "")).filter(i1 => i1.length > 0),
+                      bookmarks_margin: document.getElementById("bookmarks_margin").valueAsNumber
                   },
                   dtw: {
                       show_weather: document.getElementById("show_weather").checked,
@@ -148,14 +154,18 @@
                       weather_location: document.getElementById("weather_location").value,
                       hour24: document.getElementById("hour24").checked,
                       show_separator: document.getElementById("show_separator").checked,
-                      dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber
+                      dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber,
+                      dtw_margin: document.getElementById("dtw_margin").valueAsNumber
                   },
                   hero: {
                       show_hero_text: document.getElementById("show_hero_text").checked,
                       show_hero_image: document.getElementById("show_hero_image").checked,
                       hero_image: document.getElementById("hero_image").value,
                       hero_text: document.getElementById("hero_text").value,
-                      hero_text_above: document.getElementById("hero_text_above").checked
+                      show_hero_text_above: document.getElementById("show_hero_text_above").checked,
+                      hero_text_above: document.getElementById("hero_text_above").value,
+                      hero_margin: document.getElementById("hero_margin").valueAsNumber,
+                      hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber
                   }
               }
               await fetch("/api/update_toml", {
@@ -181,16 +191,19 @@
     </script>
 </head>
 <body class="flex flex-col justify-center items-center h-dvh overflow-hidden">
+    <!-- Settings Overlay -->
     <div id="settings" class="h-dvh w-full bg-black/25 justify-center hidden items-center fixed inset-0 top-0 left-0 z-3 flex-col">
         <div id="s-appl" class="hidden mb-2">
            <p class="text-center text-2xl">Settings applied! Refresh the page to see the changes</p>
            <p class="text-center text-sm">You may need to hard refresh (ctrl or cmd + shift + r)</p>
         </div>
+        <!-- Settings Dialog -->
         <div class="container w-1/2 h-2/3 rounded-xl min-h-0 overflow-y-auto overscroll-y-none">
             <div class="w-full sticky top-0 flex justify-between">
                 <button id="apply" class="m-2 p-2 btn rounded-xl">Apply</button>
                 <button id="set-tog" class="btn rounded-xl p-2 m-2"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"></path></svg></button>
             </div>
+            <!-- Options -->
             <div class="h-full flex flex-col items-center">
                 <form id="set-form" class="w-2/3 gap-2 flex flex-col">
                     <div class="my-2">
@@ -291,6 +304,12 @@
                             <input id="search_engine" type="text" value="{{ config.search.search_engine }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Search Margin Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="search_margin" type="number" value="{{ config.search.search_margin }}" class="w-full text-right">
+                        </div>
+                    </div>
                     <div class="my-2">
                         <p class="text-2xl">Bookmarks</p>
                         <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
@@ -303,6 +322,12 @@
                         <p class="text-nowrap text-lg">Bookmarks</p>
                         <div class="h-fit container rounded-sm px-1 min-w-0 w-2/3">
                             <input id="bookmarks" type="text" value="{{ comma_bookmarks }}" class="w-full text-right">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Bookmarks Margin Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="bookmarks_margin" type="number" value="{{ config.bookmarks.bookmarks_margin }}" class="w-full text-right">
                         </div>
                     </div>
                     <div class="my-2">
@@ -366,6 +391,12 @@
                             <input id="dtw_font_size" type="number" value="{{ config.dtw.dtw_font_size }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">DTW Margin Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="dtw_margin" type="number" value="{{ config.dtw.dtw_margin }}" class="w-full text-right">
+                        </div>
+                    </div>
                     <div class="my-2">
                         <p class="text-2xl">Hero</p>
                         <div class="h-0.5 w-full" style="background-color: {{ accent }};"></div>
@@ -382,7 +413,13 @@
                     </div>
                     <div class="flex h-fit justify-between gap-3">
                         <p class="text-nowrap text-lg">Show Hero Text Above</p>
-                        <input id="hero_text_above" type="checkbox" {{ chero_text_above }}>
+                        <input id="show_hero_text_above" type="checkbox" {{ cshow_hero_text_above }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Hero Text Above</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="hero_text_above" type="text" value="{{ config.hero.hero_text_above }}" class="w-full text-right">
+                        </div>
                     </div>
                     <div class="flex h-fit justify-between gap-3">
                         <p class="text-nowrap text-lg">Show Hero Image</p>
@@ -394,11 +431,25 @@
                             <input id="hero_image" type="text" value="{{ config.hero.hero_image }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Hero Margin Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="hero_margin" type="number" value="{{ config.hero.hero_margin }}" class="w-full text-right">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Hero Margin Above Size</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="hero_margin_above" type="number" value="{{ config.hero.hero_margin_above }}" class="w-full text-right">
+                        </div>
+                    </div>
                     <div class="h-10"></div>
                 </form>
             </div>
         </div>
+        <p class="text-center mt-2">Check out the <a href="github.com/q4real/homepage" style="text-decoration: underline;">Github</a> for an in-depth explaination of these options</p>
     </div>
+    <!-- Top Bar -->
     <div class="top-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
         <div class="flex">
             <button id="bar-tog" class="btn rounded-xl justify-center align-middle items-center p-1"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"></path></svg></button>
@@ -418,6 +469,7 @@
             <p id="tr-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
     </div>
+    <!-- Bottom Bar -->
     <div class="bottom-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
         <div class="flex w-fit items-center justify-center">
             <p id="bl-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
@@ -441,20 +493,29 @@
             <p id="br-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
     </div>
-    <p class="text-center w-1/2 text-6xl {{ hero_text_above }}">{{ hero_text }}</p>
-    <div class="{{ hero_margin_above }}"></div>
-    <div class="w-1/2  flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
-    <p class="text-center w-1/2 text-6xl {{ show_hero_text }}">{{ hero_text }}</p>
-    <div class="{{ hero_margin }}"></div>
-    <div class="h-15 w-1/2 rounded-full container {{ show_search }} p-2 pl-4 gap-1">
-        <input type="text" placeholder="Search the Web" class="w-full"/>
-        <button class="btn rounded-full w-15 flex justify-center items-center align-middle"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></button>
+    <!-- Hero -->
+    <div class="flex flex-col w-1/2"> 
+        <p class="text-center text-6xl {{ show_hero_text_above }}">{{ config.hero.hero_text_above }}</p>
+        <div id="hero_margin_above" style="height: {{ hero_margin_above }}px; min-height: {{ hero_margin_above }}px;"></div>
+        <div class=" flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
+        <div id="hero_margin" style="height: {{ hero_margin }}px; min-height: {{ hero_margin }}px;"></div>
+        <p class="text-center text-6xl {{ show_hero_text }}">{{ hero_text }}</p>
     </div>
-    <div class="{{ show_bookmarks }} w-1/2 justify-evenly flex-wrap my-4 gap-y-2">
+    <!-- Search Bar -->
+    <div id="search_margin" style="height: {{ search_margin }}px; min-height: {{ search_margin }}px;"></div>
+    <div class="h-15 w-1/2 rounded-full container {{ show_search }} p-2 pl-4 gap-1">
+        <input id="searcht" type="text" placeholder="Search the Web" class="w-full"/>
+        <button id="searchb" class="btn rounded-full w-15 flex justify-center items-center align-middle"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ text_color }}" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></button>
+    </div>
+    <!-- bookmarks section -->
+    <div id="bookmarks_margin" style="height: {{ bookmarks_margin }}px; min-height: {{ bookmarks_margin }}px;"></div>
+    <div class="{{ show_bookmarks }} w-1/2 justify-evenly flex-wrap gap-y-2">
         {% for bookmark in bookmarks %}
             <a class="rounded-xl btn p-2 h-10 w-fit max-w-1/2 truncate" href="{{ bookmark.url }}">{{ bookmark.name }}</a>
         {% endfor %}
     </div>
+    <!-- DTW CM -->
+    <div id="dtw_margin" style="height: {{ dtw_margin }}px; min-height: {{ dtw_margin }}px;"></div>
     <div class="flex w-fit items-center justify-center">
         <p id="cm-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         <div class="mx-2 w-0.5 h-[2em] {{ show_separator_cm1 }}" style="background-color: {{ accent }};"></div>

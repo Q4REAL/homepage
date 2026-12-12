@@ -38,11 +38,13 @@ struct Appearence {
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Search {
+    search_margin: u32,
     show_search: bool,
     search_engine: String
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Bookmarks {
+    bookmarks_margin: u32,
     show_bookmarks: bool,
     bookmarks: Vec<Bookmark>
 }
@@ -53,6 +55,7 @@ struct Bookmark {
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct DTW {
+    dtw_margin: u32,
     show_date: bool,
     show_time: bool,
     show_weather: bool,
@@ -67,11 +70,14 @@ struct DTW {
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Hero {
+    hero_margin: u32,
+    hero_margin_above: u32,
     show_hero_text: bool,
     show_hero_image: bool,
     hero_image: String,
     hero_text: String,
-    hero_text_above: bool,
+    show_hero_text_above: bool,
+    
 }
 
 // locates the apropriate config folder and loads the TOML it as a struct.
@@ -90,9 +96,7 @@ fn read_config() -> Option<Config> {
 }
 
 fn get_mime(path: &String) -> String {
-    mime_guess::from_path(path.trim())
-            .first_or_octet_stream()
-            .to_string()
+    mime_guess::from_path(path.trim()).first_or_octet_stream().to_string()
 }
 
 // fill in the HTML template using minijinja and the TOML config
@@ -101,12 +105,10 @@ fn build_html(config: &Config) -> Option<String> {
     if let Ok(_) = env.add_template("index.html", INDEX) {
         if let Ok(t) = env.get_template("index.html") {
             let show_search: String = if config.search.show_search {String::from("flex")} else {String::from("hidden")};
-            let show_hero_text: String = if config.hero.show_hero_text && !config.hero.hero_text_above {String::from("block")} else {String::from("hidden")};
+            let show_hero_text: String = if config.hero.show_hero_text && !config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")};
             let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
             let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()};
-            let hero_text_above = if config.hero.hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
-            let hero_margin: String = if config.hero.show_hero_image || config.hero.show_hero_text {String::from("h-6")} else {String::new()};
-            let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-4")} else {String::new()};
+            let show_hero_text_above = if config.hero.show_hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
             let background = if !config.appearence.show_background_image {config.appearence.background_color.clone()} else {String::from(r#"url("/background_image") center / cover no-repeat"#)};
             let comma_bookmarks = {
                     let mut str = String::new();
@@ -125,7 +127,7 @@ fn build_html(config: &Config) -> Option<String> {
             let cshow_time = if config.dtw.show_time {String::from("checked")} else {String::new()};
             let cshow_hero_text = if config.hero.show_hero_text {String::from("checked")} else {String::new()};
             let cshow_hero_image = if config.hero.show_hero_image {String::from("checked")} else {String::new()};
-            let chero_text_above: String = if config.hero.hero_text_above {String::from("checked")} else {String::new()};
+            let cshow_hero_text_above: String = if config.hero.show_hero_text_above {String::from("checked")} else {String::new()};
             let cshow_separator: String = if config.dtw.show_separator {String::from("checked")} else {String::new()};
             let chour24: String = if config.dtw.hour24 {String::from("checked")} else {String::new()};
 
@@ -142,6 +144,18 @@ fn build_html(config: &Config) -> Option<String> {
             let show_separator_tm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
             let show_separator_tm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
 
+            let dtw_margin = if (
+                (config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.show_time) && 
+                (config.dtw.date_location.to_lowercase() == String::from("center-middle") && config.dtw.show_date) && 
+                (config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.show_weather)) && 
+                (config.bookmarks.show_bookmarks || config.search.show_search || 
+                config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) 
+                {config.dtw.dtw_margin} else {0};
+            let bookmarks_margin = if config.bookmarks.show_bookmarks && (config.search.show_search || config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.bookmarks.bookmarks_margin} else {0};
+            let search_margin = if config.search.show_search && (config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.search.search_margin} else {0};
+            let hero_margin = if config.hero.show_hero_text && (config.hero.show_hero_image || config.hero.show_hero_text_above) { config.hero.hero_margin} else {0};
+            let hero_margin_above = if config.hero.show_hero_image && config.hero.show_hero_text_above {config.hero.hero_margin_above} else {0};
+            
             let date_id = match config.dtw.date_location.as_str() {
                 "top-right" => String::from("tr-date"),
                 "top-middle" => String::from("tm-date"),
@@ -187,11 +201,9 @@ fn build_html(config: &Config) -> Option<String> {
                 container_border_style => config.appearence.container_border_style.as_str(),
                 button_border_style => config.appearence.button_border_style.as_str(),
                 hero_image => show_hero_image,
-                hero_margin => hero_margin,
                 show_hero_text => show_hero_text,
                 hero_text => config.hero.hero_text.as_str(),
-                hero_text_above => hero_text_above,
-                hero_margin_above => hero_margin_above,
+                show_hero_text_above => show_hero_text_above,
                 config => Value::from(Serde(&config)),
                 cshow_search => cshow_search,
                 cshow_bookmarks => cshow_bookmarks,
@@ -200,7 +212,7 @@ fn build_html(config: &Config) -> Option<String> {
                 cshow_date => cshow_date,
                 cshow_hero_text => cshow_hero_text,
                 cshow_hero_image => cshow_hero_image,
-                chero_text_above => chero_text_above,
+                cshow_hero_text_above => cshow_hero_text_above,
                 cshow_separator => cshow_separator,
                 chour24 => chour24,
                 show_separator_br1 => show_separator_br1,
@@ -218,7 +230,12 @@ fn build_html(config: &Config) -> Option<String> {
                 weather_id => weather_id,
                 date_id => date_id,
                 time_id => time_id,
-                comma_bookmarks => comma_bookmarks
+                comma_bookmarks => comma_bookmarks,
+                dtw_margin => dtw_margin,
+                hero_margin => hero_margin,
+                hero_margin_above => hero_margin_above,
+                search_margin => search_margin,
+                bookmarks_margin => bookmarks_margin,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
@@ -287,14 +304,12 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: custom fonts, rotating hero text, Search, and favicons, adaptive margins, dropdowns, cards
+    // TODO: custom fonts, rotating hero text, and favicons, dropdowns, cards
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
     // 3) add a menu to the settings dialog
     // 4) add values to build_html()
     // 5) add keys to homepage.toml
-    // 
-    // bookmarks: see comment on config js object bookmark field
     while start_server() != false {}
 }

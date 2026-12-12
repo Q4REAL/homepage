@@ -16,23 +16,29 @@ container_border_style = "dashed"
 button_border_style = "dashed"
 
 [hero]
+hero_margin = 4
+hero_margin_above = 4
 show_hero_text = true
 show_hero_image = false
 hero_image = ""
 hero_text = "Homepage"
-hero_text_above = false
+show_hero_text_above = false
+hero_text_above = ""
 
 [search]
+search_margin = 4
 show_search = true
 search_engine = "https://duckduckgo.com/?q="
 
 [bookmarks]
+bookmarks_margin = 4
 show_bookmarks = true
 bookmarks = [
     ["Homepage Github", "https://github.com/Q4REAL/homepage"],
 ]
 
 [dtw]
+dtw_margin = 4
 show_date = false
 show_time = true
 show_weather = false
