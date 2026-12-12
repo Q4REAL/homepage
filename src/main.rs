@@ -32,6 +32,7 @@ struct Appearence {
     accent_color: String,
     text_color: String,
     font_size: u32,
+    show_background_image: bool,
     background_image: String,
     container_border_style: String,
     button_border_style: String,
@@ -89,8 +90,8 @@ fn read_config() -> Option<Config> {
     }
 }
 
-fn get_hero_mime(config: &Config) -> String {
-    mime_guess::from_path(&config.hero.hero_image)
+fn get_mime(path: &String) -> String {
+    mime_guess::from_path(path.trim())
             .first_or_octet_stream()
             .to_string()
 }
@@ -103,12 +104,12 @@ fn build_html(config: &Config) -> Option<String> {
             let show_search: String = if config.search.show_search {String::from("flex")} else {String::from("hidden")};
             let show_hero_text: String = if config.hero.show_hero_text && !config.hero.hero_text_above {String::from("block")} else {String::from("hidden")};
             let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
-            let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")}
-                else {String::new()};
+            let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()};
             let hero_text_above = if config.hero.hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
             let hero_margin: String = if config.hero.show_hero_image || config.hero.show_hero_text {String::from("h-6")} else {String::new()};
-            let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-6")} else {String::new()};
-
+            let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-4")} else {String::new()};
+            let background = if !config.appearence.show_background_image {config.appearence.background_color.clone()} else {String::from(r#"url("/background_image") center / cover no-repeat"#)};
+            
             let cshow_search = if config.search.show_search {String::from("checked")} else {String::new()};
             let cshow_bookmarks = if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()};
             let cshow_weather = if config.weather.show_weather {String::from("checked")} else {String::new()};
@@ -125,7 +126,7 @@ fn build_html(config: &Config) -> Option<String> {
                 page_name => config.general.page_name.as_str(),
                 accent => config.appearence.accent_color.as_str(),
                 secondary => config.appearence.secondary_color.as_str(),
-                background => config.appearence.background_color.as_str(),
+                background => background,
                 primary => config.appearence.primary_color.as_str(),
                 bookmarks => Value::from(Serde(&config.bookmarks.bookmarks)),
                 button_border => config.appearence.button_border,
@@ -160,7 +161,7 @@ fn write_to_toml(json: &serde_json::Value) {
     }
 }
 
-fn start_server() {
+fn start_server() -> bool {
     let mut restart = false;
     let config = read_config();
     if !config.is_none() {
@@ -181,10 +182,15 @@ fn start_server() {
                                      "Content-Type",
                          "text/css; charset=utf-8",
                         ).unwrap())).unwrap(),
-                    "/hero_image" => request.respond(Response::from_file(File::open(&Path::new(&config.as_ref().unwrap().hero.hero_image)).expect("Error: Failed to read hero_image"))
+                    "/hero_image" => request.respond(Response::from_file(File::open(&Path::new(&config.as_ref().unwrap().hero.hero_image.trim())).expect("Error: Failed to read hero_image"))
                         .with_header(Header::from_bytes(
                                      "Content-Type",
-                         get_hero_mime(config.as_ref().unwrap()),
+                         get_mime(&config.as_ref().unwrap().hero.hero_image),
+                        ).unwrap())).unwrap(),
+                    "/background_image" => request.respond(Response::from_file(File::open(&Path::new(&config.as_ref().unwrap().appearence.background_image.trim())).expect("Error: Failed to read backround_image"))
+                        .with_header(Header::from_bytes(
+                                     "Content-Type",
+                                     get_mime(&config.as_ref().unwrap().appearence.background_image),
                         ).unwrap())).unwrap(),
                     "/api/update_toml" => {
                         // js post -> const data -> body -> serialize to toml -> reload config -> refresh page
@@ -206,12 +212,16 @@ fn start_server() {
     } else {
         println!("Error: Failed to read config. Check that homepage.toml exists and is properly formated.");
     }
-    if restart {
-        start_server()
-    } else {}
+    restart
 }
 
 fn main() {
     // TODO: Vector support in settings, custom fonts, rotating hero text, Search, and favicons
-    start_server()
+    // to add config options:
+    // 1) add fields to the Config struct
+    // 2) add fields to the config object in index
+    // 3) add a menu to the settings dialog
+    // 4) add values to build_html()
+    // 5) add keys to homepage.toml
+    while start_server() != false {}
 }
