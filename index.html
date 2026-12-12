@@ -135,7 +135,7 @@
                   bookmarks: {
                       show_bookmarks: document.getElementById("show_bookmarks").checked,
                       // split commas and semicolons so a text box can enter bookmarks in <name>, <url>; <name>, <url> form
-                      bookmarks: [{% for bookmark in config.bookmarks.bookmarks %} ["{{ bookmark.name }}", "{{ bookmark.url|safe }}"]{% if not loop.last %},{% endif %}{% endfor %}]
+                      bookmarks: document.getElementById("bookmarks").value.split(";").map(i1 => i1.split(",").map(i2 => i2.trim()).filter(i2 => i2 !== "")).filter(i1 => i1 !== "")
                   },
                   dtw: {
                       show_weather: document.getElementById("show_weather").checked,
@@ -301,7 +301,9 @@
                     </div>
                     <div class="flex h-fit justify-between gap-3">
                         <p class="text-nowrap text-lg">Bookmarks</p>
-                        <p class="text-nowrap text-lg text-right">Must be changed in the TOML</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-2/3">
+                            <input id="bookmarks" type="text" value="{{ comma_bookmarks }}" class="w-full text-right">
+                        </div>
                     </div>
                     <div class="my-2">
                         <p class="text-2xl">Date, Time, and Weather</p>

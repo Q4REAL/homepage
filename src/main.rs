@@ -108,6 +108,15 @@ fn build_html(config: &Config) -> Option<String> {
             let hero_margin: String = if config.hero.show_hero_image || config.hero.show_hero_text {String::from("h-6")} else {String::new()};
             let hero_margin_above: String = if config.hero.show_hero_image && config.hero.show_hero_text && config.hero.hero_text_above {String::from("h-4")} else {String::new()};
             let background = if !config.appearence.show_background_image {config.appearence.background_color.clone()} else {String::from(r#"url("/background_image") center / cover no-repeat"#)};
+            let comma_bookmarks = {
+                    let mut str = String::new();
+                    for i1 in &config.bookmarks.bookmarks {
+                        str += &format!("{}, {}", i1.name, i1.url);
+                        str.push(';');
+                        str.push(' ');
+                    }
+                    str
+            };
             
             let cshow_search = if config.search.show_search {String::from("checked")} else {String::new()};
             let cshow_bookmarks = if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()};
@@ -209,6 +218,7 @@ fn build_html(config: &Config) -> Option<String> {
                 weather_id => weather_id,
                 date_id => date_id,
                 time_id => time_id,
+                comma_bookmarks => comma_bookmarks
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
