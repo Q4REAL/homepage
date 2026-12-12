@@ -65,7 +65,7 @@ struct DTW {
     weather_location: String,
     time_location: String,
     hour24: bool,
-    show_separator: bool,
+    show_separators: bool,
     dtw_font_size: u32,
 }
 #[derive(Deserialize, Serialize, Debug)]
@@ -77,7 +77,56 @@ struct Hero {
     hero_image: String,
     hero_text: String,
     show_hero_text_above: bool,
-    
+}
+#[derive(Serialize)]
+struct Checks {
+    cshow_search: String,
+    cshow_bookmarks: String,
+    cshow_weather: String,
+    cshow_date: String,
+    cshow_time: String,
+    cshow_hero_text: String,
+    cshow_hero_text_above: String,
+    cshow_hero_image: String,
+    cshow_separators: String,
+    chour24: String,
+}
+#[derive(Serialize)]
+struct Shows {
+    separators: Separators,
+    margins: Margins,
+    others: ShowsOthers
+}
+#[derive(Serialize)]
+struct Separators {
+    show_separator_tr1: String,
+    show_separator_tr2: String,
+    show_separator_bl1: String,
+    show_separator_bl2: String,
+    show_separator_br1: String,
+    show_separator_br2: String,
+    show_separator_cm1: String,
+    show_separator_cm2: String,
+    show_separator_bm1: String,
+    show_separator_bm2: String,
+    show_separator_tm1: String,
+    show_separator_tm2: String,
+}
+#[derive(Serialize)]
+struct Margins {
+    dtw_margin: u32,
+    bookmarks_margin: u32,
+    search_margin: u32,
+    hero_margin: u32,
+    hero_margin_above: u32,
+}
+#[derive(Serialize)]
+struct ShowsOthers {
+    show_search: String,
+    show_hero_text: String,
+    show_bookmarks: String,
+    show_hero_image: String,
+    show_hero_text_above: String,
 }
 
 // locates the apropriate config folder and loads the TOML it as a struct.
@@ -104,11 +153,6 @@ fn build_html(config: &Config) -> Option<String> {
     let mut env = Environment::new();
     if let Ok(_) = env.add_template("index.html", INDEX) {
         if let Ok(t) = env.get_template("index.html") {
-            let show_search: String = if config.search.show_search {String::from("flex")} else {String::from("hidden")};
-            let show_hero_text: String = if config.hero.show_hero_text && !config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")};
-            let show_bookmarks: String = if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")};
-            let show_hero_image: String = if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()};
-            let show_hero_text_above = if config.hero.show_hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")};
             let background = if !config.appearence.show_background_image {config.appearence.background_color.clone()} else {String::from(r#"url("/background_image") center / cover no-repeat"#)};
             let comma_bookmarks = {
                     let mut str = String::new();
@@ -119,123 +163,58 @@ fn build_html(config: &Config) -> Option<String> {
                     }
                     str
             };
-            
-            let cshow_search = if config.search.show_search {String::from("checked")} else {String::new()};
-            let cshow_bookmarks = if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()};
-            let cshow_weather = if config.dtw.show_weather {String::from("checked")} else {String::new()};
-            let cshow_date = if config.dtw.show_date {String::from("checked")} else {String::new()};
-            let cshow_time = if config.dtw.show_time {String::from("checked")} else {String::new()};
-            let cshow_hero_text = if config.hero.show_hero_text {String::from("checked")} else {String::new()};
-            let cshow_hero_image = if config.hero.show_hero_image {String::from("checked")} else {String::new()};
-            let cshow_hero_text_above: String = if config.hero.show_hero_text_above {String::from("checked")} else {String::new()};
-            let cshow_separator: String = if config.dtw.show_separator {String::from("checked")} else {String::new()};
-            let chour24: String = if config.dtw.hour24 {String::from("checked")} else {String::new()};
-
-            let show_separator_tr1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")};
-            let show_separator_tr2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")};
-            let show_separator_bl1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")};
-            let show_separator_bl2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")};
-            let show_separator_br1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")};
-            let show_separator_br2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")};
-            let show_separator_cm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")};
-            let show_separator_cm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")};
-            let show_separator_bm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")};
-            let show_separator_bm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")};
-            let show_separator_tm1 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
-            let show_separator_tm2 = if config.dtw.show_separator && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")};
-
-            let dtw_margin = if (
-                (config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.show_time) && 
-                (config.dtw.date_location.to_lowercase() == String::from("center-middle") && config.dtw.show_date) && 
-                (config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.show_weather)) && 
-                (config.bookmarks.show_bookmarks || config.search.show_search || 
-                config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) 
-                {config.dtw.dtw_margin} else {0};
-            let bookmarks_margin = if config.bookmarks.show_bookmarks && (config.search.show_search || config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.bookmarks.bookmarks_margin} else {0};
-            let search_margin = if config.search.show_search && (config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.search.search_margin} else {0};
-            let hero_margin = if config.hero.show_hero_text && (config.hero.show_hero_image || config.hero.show_hero_text_above) { config.hero.hero_margin} else {0};
-            let hero_margin_above = if config.hero.show_hero_image && config.hero.show_hero_text_above {config.hero.hero_margin_above} else {0};
-            
-            let date_id = match config.dtw.date_location.as_str() {
-                "top-right" => String::from("tr-date"),
-                "top-middle" => String::from("tm-date"),
-                "bottom-middle" => String::from("bm-date"),
-                "center-middle" => String::from("cm-date"),
-                "bottom-left" => String::from("bl-date"),
-                "bottom-right" => String::from("br-date"),
-                _ => String::from("")
+            let others = ShowsOthers {
+                show_search: if config.search.show_search {String::from("flex")} else {String::from("hidden")},
+                show_hero_text: if config.hero.show_hero_text && !config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")},
+                show_bookmarks: if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")},
+                show_hero_image: if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()},
+                show_hero_text_above:  if config.hero.show_hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")},
             };
-
-            let time_id = match config.dtw.time_location.as_str() {
-                "top-right" => String::from("tr-time"),
-                "top-middle" => String::from("tm-time"),
-                "bottom-middle" => String::from("bm-time"),
-                "center-middle" => String::from("cm-time"),
-                "bottom-left" => String::from("bl-time"),
-                "bottom-right" => String::from("br-time"),
-                _ => String::from("")
+            let checks = Checks {
+                cshow_search: if config.search.show_search {String::from("checked")} else {String::new()},
+                cshow_bookmarks: if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()},
+                cshow_weather: if config.dtw.show_weather {String::from("checked")} else {String::new()},
+                cshow_date: if config.dtw.show_date {String::from("checked")} else {String::new()},
+                cshow_time: if config.dtw.show_time {String::from("checked")} else {String::new()},
+                cshow_hero_image: if config.hero.show_hero_image {String::from("checked")} else {String::new()},
+                cshow_separators: if config.dtw.show_separators {String::from("checked")} else {String::new()},
+                cshow_hero_text: if config.hero.show_hero_text {String::from("checked")} else {String::new()},
+                cshow_hero_text_above: if config.hero.show_hero_text_above {String::from("checked")} else {String::new()},
+                chour24: if config.dtw.hour24 {String::from("checked")} else {String::new()},
             };
-
-            let weather_id = match config.dtw.weather_location.as_str() {
-                "top-right" => String::from("tr-weather"),
-                "top-middle" => String::from("tm-weather"),
-                "bottom-middle" => String::from("bm-weather"),
-                "center-middle" => String::from("cm-weather"),
-                "bottom-left" => String::from("bl-weather"),
-                "bottom-right" => String::from("br-weather"),
-                _ => String::from("")
+            let separators = Separators {
+                show_separator_tr1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")},
+                show_separator_tr2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")},
+                show_separator_bl1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")},
+                show_separator_bl2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-left") && config.dtw.date_location.to_lowercase() == String::from("bottom-left") {String::new()} else {String::from("hidden")},
+                show_separator_br1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")},
+                show_separator_br2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-right") && config.dtw.date_location.to_lowercase() == String::from("bottom-right") {String::new()} else {String::from("hidden")},
+                show_separator_cm1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")},
+                show_separator_cm2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.date_location.to_lowercase() == String::from("center-middle") {String::new()} else {String::from("hidden")},
+                show_separator_bm1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")},
+                show_separator_bm2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-middle") && config.dtw.date_location.to_lowercase() == String::from("bottom-middle") {String::new()} else {String::from("hidden")},
+                show_separator_tm1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")},
+                show_separator_tm2: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle") && config.dtw.date_location.to_lowercase() == String::from("top-middle") {String::new()} else {String::from("hidden")}
             };
-                
+            let margins = Margins {
+                dtw_margin: if (
+                    (config.dtw.time_location.to_lowercase() == String::from("center-middle") && config.dtw.show_time) && 
+                    (config.dtw.date_location.to_lowercase() == String::from("center-middle") && config.dtw.show_date) && 
+                    (config.dtw.weather_location.to_lowercase() == String::from("center-middle") && config.dtw.show_weather)) && 
+                    (config.bookmarks.show_bookmarks || config.search.show_search || 
+                    config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) 
+                    {config.dtw.dtw_margin} else {0},
+                bookmarks_margin: if config.bookmarks.show_bookmarks && (config.search.show_search || config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.bookmarks.bookmarks_margin} else {0},
+                search_margin: if config.search.show_search && (config.hero.show_hero_text || config.hero.show_hero_text_above || config.hero.show_hero_image) {config.search.search_margin} else {0},
+                hero_margin: if config.hero.show_hero_text && (config.hero.show_hero_image || config.hero.show_hero_text_above) { config.hero.hero_margin} else {0},
+                hero_margin_above: if config.hero.show_hero_image && config.hero.show_hero_text_above {config.hero.hero_margin_above} else {0}
+            };
             if let Ok(s) = t.render(context!(
-                text_color => config.appearence.text_color.as_str(),
-                show_search => show_search,
-                show_bookmarks => show_bookmarks,
-                page_name => config.general.page_name.as_str(),
-                accent => config.appearence.accent_color.as_str(),
-                secondary => config.appearence.secondary_color.as_str(),
-                background => background,
-                primary => config.appearence.primary_color.as_str(),
-                bookmarks => Value::from(Serde(&config.bookmarks.bookmarks)),
-                button_border => config.appearence.button_border,
-                container_border => config.appearence.container_border,
-                container_border_style => config.appearence.container_border_style.as_str(),
-                button_border_style => config.appearence.button_border_style.as_str(),
-                hero_image => show_hero_image,
-                show_hero_text => show_hero_text,
-                hero_text => config.hero.hero_text.as_str(),
-                show_hero_text_above => show_hero_text_above,
+                shows => Value::from(Serde(&Shows { separators: separators, margins: margins, others: others})),
+                checks => Value::from(Serde(&checks)),
                 config => Value::from(Serde(&config)),
-                cshow_search => cshow_search,
-                cshow_bookmarks => cshow_bookmarks,
-                cshow_weather => cshow_weather,
-                cshow_time => cshow_time,
-                cshow_date => cshow_date,
-                cshow_hero_text => cshow_hero_text,
-                cshow_hero_image => cshow_hero_image,
-                cshow_hero_text_above => cshow_hero_text_above,
-                cshow_separator => cshow_separator,
-                chour24 => chour24,
-                show_separator_br1 => show_separator_br1,
-                show_separator_br2 => show_separator_br2,
-                show_separator_cm1 => show_separator_cm1,
-                show_separator_cm2 => show_separator_cm2,
-                show_separator_bl1 => show_separator_bl1,
-                show_separator_bl2 => show_separator_bl2,
-                show_separator_bm1 => show_separator_bm1,
-                show_separator_bm2 => show_separator_bm2,
-                show_separator_tm1 => show_separator_tm1,
-                show_separator_tm2 => show_separator_tm2,
-                show_separator_tr1 => show_separator_tr1,
-                show_separator_tr2 => show_separator_tr2,
-                weather_id => weather_id,
-                date_id => date_id,
-                time_id => time_id,
+                background => background,
                 comma_bookmarks => comma_bookmarks,
-                dtw_margin => dtw_margin,
-                hero_margin => hero_margin,
-                hero_margin_above => hero_margin_above,
-                search_margin => search_margin,
-                bookmarks_margin => bookmarks_margin,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
