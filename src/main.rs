@@ -20,6 +20,7 @@ struct Config {
 #[derive(Deserialize, Serialize, Debug)]
 struct General {
     page_name: String,
+    favicon: String,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Appearence {
@@ -46,7 +47,8 @@ struct Search {
 struct Bookmarks {
     bookmarks_margin: u32,
     show_bookmarks: bool,
-    bookmarks: Vec<Bookmark>
+    bookmarks: Vec<Bookmark>,
+    carded: bool,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Bookmark {
@@ -67,6 +69,7 @@ struct DTW {
     hour24: bool,
     show_separators: bool,
     dtw_font_size: u32,
+    carded: bool,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Hero {
@@ -76,7 +79,9 @@ struct Hero {
     show_hero_image: bool,
     hero_image: String,
     hero_text: String,
+    hero_text_above: String,
     show_hero_text_above: bool,
+    carded: bool,
 }
 #[derive(Serialize)]
 struct Checks {
@@ -90,6 +95,10 @@ struct Checks {
     cshow_hero_image: String,
     cshow_separators: String,
     chour24: String,
+    cbookmarks_carded: String,
+    chero_carded: String,
+    cdtw_carded: String,
+    cshow_background_image: String,
 }
 #[derive(Serialize)]
 struct Shows {
@@ -128,6 +137,17 @@ struct ShowsOthers {
     show_hero_image: String,
     show_hero_text_above: String,
 }
+#[derive(Serialize)]
+struct Carded {
+    hero: String,
+    bookmarks: String,
+    cm: String,
+    tr: String,
+    tm: String,
+    bm: String,
+    br: String,
+    bl: String,
+}
 
 // locates the apropriate config folder and loads the TOML it as a struct.
 fn read_config() -> Option<Config> {
@@ -165,13 +185,14 @@ fn build_html(config: &Config) -> Option<String> {
             };
             let others = ShowsOthers {
                 show_search: if config.search.show_search {String::from("flex")} else {String::from("hidden")},
-                show_hero_text: if config.hero.show_hero_text && !config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")},
+                show_hero_text: if config.hero.show_hero_text {String::from("block")} else {String::from("hidden")},
                 show_bookmarks: if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")},
                 show_hero_image: if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()},
-                show_hero_text_above:  if config.hero.show_hero_text_above && config.hero.show_hero_text {String::from("block")} else {String::from("hidden")},
+                show_hero_text_above:  if config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")},
             };
             let checks = Checks {
                 cshow_search: if config.search.show_search {String::from("checked")} else {String::new()},
+                cshow_background_image: if config.appearence.show_background_image {String::from("checked")} else {String::new()},
                 cshow_bookmarks: if config.bookmarks.show_bookmarks {String::from("checked")} else {String::new()},
                 cshow_weather: if config.dtw.show_weather {String::from("checked")} else {String::new()},
                 cshow_date: if config.dtw.show_date {String::from("checked")} else {String::new()},
@@ -181,6 +202,9 @@ fn build_html(config: &Config) -> Option<String> {
                 cshow_hero_text: if config.hero.show_hero_text {String::from("checked")} else {String::new()},
                 cshow_hero_text_above: if config.hero.show_hero_text_above {String::from("checked")} else {String::new()},
                 chour24: if config.dtw.hour24 {String::from("checked")} else {String::new()},
+                cbookmarks_carded: if config.bookmarks.carded {String::from("checked")} else {String::new()},
+                cdtw_carded: if config.dtw.carded {String::from("checked")} else {String::new()},
+                chero_carded: if config.hero.carded {String::from("checked")} else {String::new()},
             };
             let separators = Separators {
                 show_separator_tr1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")},
@@ -209,9 +233,44 @@ fn build_html(config: &Config) -> Option<String> {
                 hero_margin: if config.hero.show_hero_text && (config.hero.show_hero_image || config.hero.show_hero_text_above) { config.hero.hero_margin} else {0},
                 hero_margin_above: if config.hero.show_hero_image && config.hero.show_hero_text_above {config.hero.hero_margin_above} else {0}
             };
+            let carded = Carded {
+                hero: if (config.hero.show_hero_image || config.hero.show_hero_text || config.hero.show_hero_text_above) && config.hero.carded {String::from("container rounded-xl p-2 pb-3")} else {String::new()},
+                bookmarks: if config.bookmarks.show_bookmarks && config.bookmarks.carded {String::from("container rounded-xl p-2")} else {String::new()},
+                cm: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("center-middle")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("center-middle")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("center-middle"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                tr: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("top-right")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-right"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                tm: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("top-middle")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                bm: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-middle")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-middle")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-middle"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                br: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-right")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-right")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-right"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                bl: if config.dtw.carded && (
+                    (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-left")) || 
+                    (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-left")) || 
+                    (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-left"))) 
+                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+            };
             if let Ok(s) = t.render(context!(
                 shows => Value::from(Serde(&Shows { separators: separators, margins: margins, others: others})),
                 checks => Value::from(Serde(&checks)),
+                carded => Value::from(Serde(&carded)),
                 config => Value::from(Serde(&config)),
                 background => background,
                 comma_bookmarks => comma_bookmarks,
@@ -259,7 +318,7 @@ fn start_server() -> bool {
                                      "Content-Type",
                                      get_mime(&config.as_ref().unwrap().appearence.background_image),
                         ).unwrap())).unwrap(),
-                    "/api/update_toml" => {
+                    "/update_toml" => {
                         // js post -> const data -> body -> serialize to toml -> reload config -> refresh page
                         let mut body = String::new();
                         request.as_reader().read_to_string(&mut body).unwrap();
@@ -269,6 +328,17 @@ fn start_server() -> bool {
                         ).unwrap();
                         restart = true;
                         break
+                    }
+                    "/fav" =>{
+                        if config.as_ref().unwrap().general.favicon.trim().is_empty() {
+                            request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
+                        } else {
+                            request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().general.favicon.trim())).expect("Error: Failed to read favicon"))
+                                .with_header(Header::from_bytes(
+                                             "Content-Type",
+                                             get_mime(&config.as_ref().unwrap().general.favicon),
+                                ).unwrap())).unwrap();
+                        }
                     }
                     _ => request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap(),
                 } 

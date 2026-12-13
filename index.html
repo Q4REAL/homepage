@@ -3,6 +3,7 @@
 <head>
     <title>{{ config.general.page_name }}</title>
     <link rel="stylesheet" href="/output.css">
+    <link rel="icon" href="/fav">
 
     <style>
         .container {
@@ -14,7 +15,7 @@
         body {
             background: {{ background|safe }};
             color: {{ config.appearence.text_color }};
-            font-size: {{ config.appearence.font_size }}
+            font-size: {{ config.appearence.font_size }}px;
         }
         .btn {
             border-color: {{ config.appearence.accent_color }};
@@ -117,7 +118,8 @@
           apply.addEventListener("click", async () => {
             const config = {
                   general: {
-                      page_name: document.getElementById("page_name").value
+                      page_name: document.getElementById("page_name").value,
+                      favicon: document.getElementById("favicon").value
                   },
                   appearence: {
                       button_border: document.getElementById("button_border").valueAsNumber,
@@ -141,7 +143,8 @@
                   bookmarks: {
                       show_bookmarks: document.getElementById("show_bookmarks").checked,
                       bookmarks: document.getElementById("bookmarks").value.split(";").map(i1 => i1.split(",").map(i2 => i2.trim()).filter(i2 => i2 !== "")).filter(i1 => i1.length > 0),
-                      bookmarks_margin: document.getElementById("bookmarks_margin").valueAsNumber
+                      bookmarks_margin: document.getElementById("bookmarks_margin").valueAsNumber,
+                      carded: document.getElementById("bookmarks_carded").checked
                   },
                   dtw: {
                       show_weather: document.getElementById("show_weather").checked,
@@ -153,9 +156,11 @@
                       time_location: document.getElementById("time_location").value,
                       weather_location: document.getElementById("weather_location").value,
                       hour24: document.getElementById("hour24").checked,
-                      show_separators: document.getElementById("shows.separators.show_separators").checked,
+                      show_separators: document.getElementById("show_separators").checked,
                       dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber,
-                      dtw_margin: document.getElementById("dtw_margin").valueAsNumber
+                      dtw_margin: document.getElementById("dtw_margin").valueAsNumber,
+                      carded: document.getElementById("dtw_carded").checked
+
                   },
                   hero: {
                       show_hero_text: document.getElementById("show_hero_text").checked,
@@ -165,10 +170,12 @@
                       show_hero_text_above: document.getElementById("show_hero_text_above").checked,
                       hero_text_above: document.getElementById("hero_text_above").value,
                       hero_margin: document.getElementById("hero_margin").valueAsNumber,
-                      hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber
+                      hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber,
+                      carded: document.getElementById("hero_carded").checked
+
                   }
               }
-              await fetch("/api/update_toml", {
+              await fetch("/update_toml", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify(config)
@@ -192,8 +199,8 @@
 </head>
 <body class="flex flex-col justify-center items-center h-dvh overflow-hidden">
     <!-- Settings Overlay -->
-    <div id="settings" class="h-dvh w-full bg-black/25 justify-center hidden items-center fixed inset-0 top-0 left-0 z-3 flex-col">
-        <div id="s-appl" class="hidden mb-2">
+    <div id="settings" class="h-dvh w-full bg-black/50 justify-center hidden items-center fixed inset-0 top-0 left-0 z-3 flex-col">
+        <div id="s-appl" class="hidden mb-2 container w-fit p-1 rounded-xl">
            <p class="text-center text-2xl">Settings applied! Refresh the page to see the changes</p>
            <p class="text-center text-sm">You may need to hard refresh (ctrl or cmd + shift + r)</p>
         </div>
@@ -214,6 +221,12 @@
                         <p class="text-nowrap text-lg">Page Name</p>
                         <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
                             <input id="page_name" type="text" value="{{ config.general.page_name }}" class="w-full text-right">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Favicon</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
+                            <input id="favicon" type="text" value="{{ config.general.favicon }}" class="w-full text-right">
                         </div>
                     </div>
                     <div class="my-2">
@@ -330,6 +343,10 @@
                             <input id="bookmarks_margin" type="number" value="{{ config.bookmarks.bookmarks_margin }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Carded</p>
+                        <input id="bookmarks_carded" type="checkbox" {{ checks.cbookmarks_carded }}>
+                    </div>
                     <div class="my-2">
                         <p class="text-2xl">Date, Time, and Weather</p>
                         <div class="h-0.5 w-full" style="background-color: {{ config.appearence.accent_color }};"></div>
@@ -397,6 +414,10 @@
                             <input id="dtw_margin" type="number" value="{{ config.dtw.dtw_margin }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Carded</p>
+                        <input id="dtw_carded" type="checkbox" {{ checks.cdtw_carded }}>
+                    </div>
                     <div class="my-2">
                         <p class="text-2xl">Hero</p>
                         <div class="h-0.5 w-full" style="background-color: {{ config.appearence.accent_color }};"></div>
@@ -443,25 +464,29 @@
                             <input id="hero_margin_above" type="number" value="{{ config.hero.hero_margin_above }}" class="w-full text-right">
                         </div>
                     </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Carded</p>
+                        <input id="hero_carded" type="checkbox" {{ checks.chero_carded }}>
+                    </div>
                     <div class="h-10"></div>
                 </form>
             </div>
         </div>
-        <p class="text-center mt-2">Check out the <a href="github.com/q4real/homepage" style="text-decoration: underline;">Github</a> for an in-depth explaination of these options</p>
+        <p class="text-center mt-2 w-fit p-1 container rounded-xl">Check out the <a href="github.com/q4real/homepage" style="text-decoration: underline;">Github</a> for an in-depth explaination of these options</p>
     </div>
     <!-- Top Bar -->
     <div class="top-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
         <div class="flex">
             <button id="bar-tog" class="btn rounded-xl justify-center align-middle items-center p-1"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ config.appearence.text_color }}" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"></path></svg></button>
         </div>
-        <div class="flex w-fit items-center justify-center">
+        <div class="flex w-fit items-center justify-center {{ carded.tm }}">
             <p id="top-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-middle-weather" style="font-size: {{ config.dtw.dtw_font_size }}px">
         </div>
-        <div class="flex w-fit items-center justify-center">
+        <div class="flex w-fit items-center justify-center {{ carded.tr }}">
             <p id="top-right-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tr1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-right-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
@@ -471,21 +496,21 @@
     </div>
     <!-- Bottom Bar -->
     <div class="bottom-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
-        <div class="flex w-fit items-center justify-center">
+        <div class="flex w-fit items-center justify-center {{ carded.bl }}">
             <p id="bottom-left-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bl1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-left-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bl2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-left-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
-        <div class="flex w-fit items-center justify-center">
+        <div class="flex w-fit items-center justify-center {{ carded.bm }}">
             <p id="bottom-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-middle-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
-        <div class="flex w-fit items-center justify-center">
+        <div class="flex w-fit items-center justify-center {{ carded.br }}">
             <p id="bottom-right-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
             <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_br1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-right-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
@@ -494,29 +519,31 @@
         </div>
     </div>
     <!-- Hero -->
-    <div class="flex flex-col w-1/2"> 
+    <div class="flex flex-col items-center w-1/2 md:w-1/3 {{ carded.hero }}"> 
         <p class="text-center text-6xl {{ shows.others.show_hero_text_above }}">{{ config.hero.hero_text_above }}</p>
-        <div id="hero_margin_above" style="height: {{ shows.margins.hero_margin_above }}px; min-height: {{ hero_margin_above }}px;"></div>
-        <div class=" flex justify-center items-center"><img src="{{ hero_image }}" class="w-2/3 rounded-lg"></div>
-        <div id="hero_margin" style="height: {{ shows.margins.hero_margin }}px; min-height: {{ hero_margin }}px;"></div>
+        <div id="hero_margin_above" style="height: {{ shows.margins.hero_margin_above }}px; min-height: {{ shows.margins.hero_margin_above }}px;"></div>
+        <div class="flex justify-center items-center"><img src="{{ shows.others.show_hero_image }}" class="rounded-lg"></div>
+        <div id="hero_margin" style="height: {{ shows.margins.hero_margin }}px; min-height: {{ shows.margins.hero_margin }}px;"></div>
         <p class="text-center text-6xl {{ shows.others.show_hero_text }}">{{ config.hero.hero_text }}</p>
     </div>
     <!-- Search Bar -->
-    <div id="search_margin" style="height: {{ shows.margins.search_margin }}px; min-height: {{ search_margin }}px;"></div>
+    <div id="search_margin" style="height: {{ shows.margins.search_margin }}px; min-height: {{ shows.margins.search_margin }}px;"></div>
     <div class="h-15 w-1/2 rounded-full container {{ shows.others.show_search }} p-2 pl-4 gap-1">
         <input id="searcht" type="text" placeholder="Search the Web" class="w-full"/>
         <button id="searchb" class="btn rounded-full w-15 flex justify-center items-center align-middle"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ config.appearence.text_color }}" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></button>
     </div>
     <!-- bookmarks section -->
     <div id="bookmarks_margin" style="height: {{ shows.margins.bookmarks_margin }}px; min-height: {{ shows.margins.bookmarks_margin }}px;"></div>
-    <div class="{{ shows.others.show_bookmarks }} w-1/2 justify-evenly flex-wrap gap-y-2">
-        {% for bookmark in config.bookmarks.bookmarks %}
-            <a class="rounded-xl btn p-2 h-10 w-fit max-w-1/2 truncate" href="{{ bookmark.url }}">{{ bookmark.name }}</a>
-        {% endfor %}
+    <div class="w-1/2 flex justify-center">
+        <div class="{{ shows.others.show_bookmarks }} w-fit justify-center gap-2 flex-wrap gap-y-2 {{ carded.bookmarks }}">
+            {% for bookmark in config.bookmarks.bookmarks %}
+                <a class="rounded-xl btn p-2 h-10 w-fit max-w-1/2 truncate" href="{{ bookmark.url }}">{{ bookmark.name }}</a>
+            {% endfor %}
+        </div>
     </div>
     <!-- DTW CM -->
-    <div id="dtw_margin" style="height: {{ shows.margins.dtw_margin }}px; min-height: {{ dtw_margin }}px;"></div>
-    <div class="flex w-fit items-center justify-center">
+    <div id="dtw_margin" style="height: {{ shows.margins.dtw_margin }}px; min-height: {{ shows.margins.dtw_margin }}px;"></div>
+    <div class="flex w-fit items-center justify-center {{ carded.cm }}">
         <p id="center-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_cm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
         <p id="center-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
