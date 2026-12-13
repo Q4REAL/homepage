@@ -368,7 +368,6 @@ fn start_server() -> bool {
                         if config.as_ref().unwrap().fonts.hero_font.trim().is_empty() {
                             request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
                         } else {
-                            println!("{}", config.as_ref().unwrap().fonts.hero_font.trim());
                             request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().fonts.hero_font.trim())).expect("Error: Failed to read hero_font"))
                                 .with_header(Header::from_bytes(
                                              "Content-Type",
@@ -411,7 +410,7 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: custom fonts, rotating hero text, dropdowns
+    // TODO: rotating hero text, dropdowns, custom hero image size, README (!)
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
