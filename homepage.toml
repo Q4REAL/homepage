@@ -1,5 +1,6 @@
 [general]
 page_name = "New Tab"
+favicon = ""
 
 [appearence]
 button_border = 0
@@ -8,8 +9,6 @@ background_color = "#001e29"
 primary_color = "#003843"
 secondary_color = "#001e29"
 accent_color = "#ffd6a7"
-text_color = "#ffd6a7"
-font_size = 12
 background_image = ""
 show_background_image = false
 container_border_style = "dashed"
@@ -24,6 +23,7 @@ hero_image = ""
 hero_text = "Homepage"
 show_hero_text_above = false
 hero_text_above = ""
+carded = true
 
 [search]
 search_margin = 4
@@ -36,6 +36,7 @@ show_bookmarks = true
 bookmarks = [
     ["Homepage Github", "https://github.com/Q4REAL/homepage"],
 ]
+carded = true
 
 [dtw]
 dtw_margin = 4
@@ -54,9 +55,24 @@ date_format = "long"
 time_format = "short"
 hour24 = false
 show_separators = true
-dtw_font_size = 30
+carded = true
 
 # top-right, bottom-left, bottom-right, center-middle, bottom-middle, top-middle
 date_location = "bottom-right"
 time_location = "top-right"
 weather_location = "bottom-left"
+
+[fonts]
+dtw_font = ""
+hero_font = ""
+hero_font_above = ""
+text_font = ""
+dtw_font_size = 30
+text_color = "#ffd6a7"
+text_size = 12
+hero_text_above_size = 70
+hero_text_size = 70
+dtw_font_color = "#ffd6a7"
+hero_text_above_color = "#ffd6a7"
+hero_text_color = "#ffd6a7"
+

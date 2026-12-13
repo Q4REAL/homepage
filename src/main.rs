@@ -16,6 +16,7 @@ struct Config {
     bookmarks: Bookmarks,
     dtw: DTW,
     hero: Hero,
+    fonts: Fonts,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct General {
@@ -30,8 +31,6 @@ struct Appearence {
     primary_color: String,
     secondary_color: String,
     accent_color: String,
-    text_color: String,
-    font_size: u32,
     show_background_image: bool,
     background_image: String,
     container_border_style: String,
@@ -68,7 +67,6 @@ struct DTW {
     time_location: String,
     hour24: bool,
     show_separators: bool,
-    dtw_font_size: u32,
     carded: bool,
 }
 #[derive(Deserialize, Serialize, Debug)]
@@ -82,6 +80,21 @@ struct Hero {
     hero_text_above: String,
     show_hero_text_above: bool,
     carded: bool,
+}
+#[derive(Deserialize, Serialize, Debug)]
+struct Fonts {
+    dtw_font: String,
+    hero_font: String,
+    hero_font_above: String,
+    text_font: String,
+    dtw_font_size: u32,
+    text_color: String,
+    text_size: u32,
+    hero_text_above_size: u32,
+    hero_text_size: u32,
+    dtw_font_color: String,
+    hero_text_above_color: String,
+    hero_text_color: String,
 }
 #[derive(Serialize)]
 struct Checks {
@@ -104,7 +117,7 @@ struct Checks {
 struct Shows {
     separators: Separators,
     margins: Margins,
-    others: ShowsOthers
+    others: ShowsOthers,
 }
 #[derive(Serialize)]
 struct Separators {
@@ -340,6 +353,51 @@ fn start_server() -> bool {
                                 ).unwrap())).unwrap();
                         }
                     }
+                    "/dtw_font" => {
+                        if config.as_ref().unwrap().fonts.dtw_font.trim().is_empty() {
+                            request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
+                        } else {
+                            request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().fonts.dtw_font.trim())).expect("Error: Failed to read dtw_font"))
+                                .with_header(Header::from_bytes(
+                                             "Content-Type",
+                                             get_mime(&config.as_ref().unwrap().fonts.dtw_font),
+                                ).unwrap())).unwrap();
+                        }
+                    }
+                    "/hero_font" => {
+                        if config.as_ref().unwrap().fonts.hero_font.trim().is_empty() {
+                            request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
+                        } else {
+                            println!("{}", config.as_ref().unwrap().fonts.hero_font.trim());
+                            request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().fonts.hero_font.trim())).expect("Error: Failed to read hero_font"))
+                                .with_header(Header::from_bytes(
+                                             "Content-Type",
+                                             get_mime(&config.as_ref().unwrap().fonts.hero_font),
+                                ).unwrap())).unwrap();
+                        }
+                    }
+                    "/hero_font_above" => {
+                        if config.as_ref().unwrap().fonts.hero_font_above.trim().is_empty() {
+                            request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
+                        } else {
+                            request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().fonts.hero_font_above.trim())).expect("Error: Failed to read hero_font_above"))
+                                .with_header(Header::from_bytes(
+                                             "Content-Type",
+                                             get_mime(&config.as_ref().unwrap().fonts.hero_font_above),
+                                ).unwrap())).unwrap();
+                        }
+                    }
+                    "/text_font" => {
+                        if config.as_ref().unwrap().fonts.text_font.trim().is_empty() {
+                            request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap()
+                        } else {
+                            request.respond(Response::from_file(File::open(&Path::new(&&config.as_ref().unwrap().fonts.text_font.trim())).expect("Error: Failed to read text_font"))
+                                .with_header(Header::from_bytes(
+                                             "Content-Type",
+                                             get_mime(&config.as_ref().unwrap().fonts.text_font),
+                                ).unwrap())).unwrap();
+                        }
+                    }
                     _ => request.respond(Response::from_string("Not Found").with_status_code(404)).unwrap(),
                 } 
             }
@@ -353,7 +411,7 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: custom fonts, rotating hero text, and favicons, dropdowns, cards
+    // TODO: custom fonts, rotating hero text, dropdowns
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
