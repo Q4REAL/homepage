@@ -83,6 +83,7 @@ struct Hero {
     hero_text_above: String,
     show_hero_text_above: bool,
     carded: bool,
+    hero_image_size: u32,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Fonts {
@@ -153,6 +154,7 @@ struct ShowsOthers {
     show_bookmarks: String,
     show_hero_image: String,
     show_hero_text_above: String,
+    hero_image_size: u32,
 }
 #[derive(Serialize)]
 struct Carded {
@@ -222,6 +224,7 @@ fn build_html(config: &Config) -> Option<String> {
                 show_bookmarks: if config.bookmarks.show_bookmarks {String::from("flex")} else {String::from("hidden")},
                 show_hero_image: if config.hero.show_hero_image {String::from("/hero_image")} else {String::new()},
                 show_hero_text_above:  if config.hero.show_hero_text_above {String::from("block")} else {String::from("hidden")},
+                hero_image_size: if !config.hero.show_hero_image {0} else {config.hero.hero_image_size},
             };
             let checks = Checks {
                 cshow_search: if config.search.show_search {String::from("checked")} else {String::new()},
@@ -432,7 +435,7 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: rotating hero text, dropdowns, custom hero image size, README (!)
+    // TODO: rotating hero text, dropdowns, README (!)
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index

@@ -26,6 +26,7 @@ hero_text = "Homepage"
 show_hero_text_above = false
 hero_text_above = ""
 carded = true
+hero_image_size = 500
 
 [search]
 search_margin = 4
