@@ -308,7 +308,7 @@ fn build_html(config: &Config) -> Option<String> {
                 shows => Value::from(Serde(&Shows { separators: separators, margins: margins, others: others})),
                 checks => Value::from(Serde(&checks)),
                 carded => Value::from(Serde(&carded)),
-                config => Value::from(Serde(&config)),
+                config => Value::from(Serde(config)),
                 background => background,
                 comma_bookmarks => comma_bookmarks,
             )) { Some(s) } else { None }
@@ -442,5 +442,14 @@ fn main() {
     // 3) add a menu to the settings dialog
     // 4) add values to build_html()
     // 5) add keys to homepage.toml
+
+    // change to dropdown:
+    // container border style
+    // button border style
+    // date format
+    // time format
+    // date location
+    // weather location
+    // time location
     while start_server() != false {}
 }
