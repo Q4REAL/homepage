@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use directories::ProjectDirs;
 use minijinja::{Environment, Value, context, value::Serde};
 
+use auto_launch::AutoLaunchBuilder;
 use std::{path::Path, fs::File};
 
 #[derive(Deserialize, Serialize, Debug)]
@@ -22,6 +23,8 @@ struct Config {
 struct General {
     page_name: String,
     favicon: String,
+    port: String,
+    autolaunch: bool,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Appearence {
@@ -112,6 +115,7 @@ struct Checks {
     chero_carded: String,
     cdtw_carded: String,
     cshow_background_image: String,
+    cautolaunch: String,
 }
 #[derive(Serialize)]
 struct Shows {
@@ -181,6 +185,22 @@ fn get_mime(path: &String) -> String {
     mime_guess::from_path(path.trim()).first_or_octet_stream().to_string()
 }
 
+fn enable_auto_launch(config: &Config) {
+    let current_exe = std::env::current_exe().expect("Error: Failed to get current exec");
+    let app_path = current_exe.to_str().expect("Error: Failed to convert exec string to path");
+
+    let auto = AutoLaunchBuilder::new()
+        .set_app_name("my-app")
+        .set_app_path(app_path)
+        .build().expect("Error: Failed to define autolaunch");
+    
+    if config.general.autolaunch && !auto.is_enabled().expect("Error: failed to check autolaunch status") {
+        auto.enable().expect("Error: Failed to enable autolaunch");
+    } else if !config.general.autolaunch && auto.is_enabled().expect("Error: failed to check autolaunch status") {
+        auto.disable().expect("Error: Failed to disable autolooad");
+    }
+}
+
 // fill in the HTML template using minijinja and the TOML config
 fn build_html(config: &Config) -> Option<String> {
     let mut env = Environment::new();
@@ -218,6 +238,7 @@ fn build_html(config: &Config) -> Option<String> {
                 cbookmarks_carded: if config.bookmarks.carded {String::from("checked")} else {String::new()},
                 cdtw_carded: if config.dtw.carded {String::from("checked")} else {String::new()},
                 chero_carded: if config.hero.carded {String::from("checked")} else {String::new()},
+                cautolaunch: if config.general.autolaunch {String::from("checked")} else {String::new()},
             };
             let separators = Separators {
                 show_separator_tr1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")},
@@ -306,8 +327,9 @@ fn start_server() -> bool {
     if !config.is_none() {
         let html = build_html(config.as_ref().unwrap());
         if !html.is_none() {
+            enable_auto_launch(config.as_ref().unwrap());
             // bit of serving stuff
-            let server = Server::http("127.0.0.1:8000").map_err(std::io::Error::other).expect("Error: Failed to start server.");
+            let server = Server::http(format!("127.0.0.1:{}", config.as_ref().unwrap().general.port)).map_err(std::io::Error::other).expect("Error: Failed to start server.");
             for mut request in server.incoming_requests() {
                 // routes
                 match request.url() {

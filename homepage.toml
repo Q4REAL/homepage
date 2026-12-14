@@ -1,6 +1,8 @@
 [general]
 page_name = "New Tab"
 favicon = ""
+port = "8000"
+autolaunch = false
 
 [appearence]
 button_border = 0
