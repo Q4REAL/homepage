@@ -74,7 +74,7 @@
         body {
             background: {{ background|safe }};
             color: {{ config.fonts.text_color }};
-            font-size: {{ config.appearence.font_size }}px;
+            font-size: {{ config.fonts.text_size }}px;
             font-family: 'text_font', sans-serif;
             
         }
@@ -111,6 +111,15 @@
     </style>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+          if ({{ config.hero.rotate_hero | lower }}) {
+             const set = {{ config.hero.rotate_hero_set | safe }};
+             document.getElementById("hero_text_element").textContent = set[Math.floor(Math.random() * set.length)];
+          }
+          if ({{ config.hero.rotate_hero_above | lower }}) {
+             const set = {{ config.hero.rotate_hero_above_set | safe }};
+             document.getElementById("hero_text_above_element").textContent = set[Math.floor(Math.random() * set.length)];
+          }
+
           document.getElementById("container_border_style").value = "{{ config.appearence.container_border_style }}".toLowerCase();
           document.getElementById("button_border_style").value = "{{ config.appearence.button_border_style }}".toLowerCase();
           document.getElementById("date_format").value = "{{ config.dtw.date_format }}".toLowerCase();
@@ -227,7 +236,11 @@
                       hero_margin: document.getElementById("hero_margin").valueAsNumber,
                       hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber,
                       carded: document.getElementById("hero_carded").checked,
-                      hero_image_size: document.getElementById("hero_image_size").valueAsNumber
+                      hero_image_size: document.getElementById("hero_image_size").valueAsNumber,
+                      rotate_hero: document.getElementById("rotate_hero").checked,
+                      rotate_hero_above: document.getElementById("rotate_hero_above").checked,
+                      rotate_hero_set: document.getElementById("rotate_hero_set").value.split("|").map(i => i.trim()),
+                      rotate_hero_above_set: document.getElementById("rotate_hero_above_set").value.split("|").map(i => i.trim()),
                   },
                   fonts: {
                       dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber,
@@ -453,7 +466,7 @@
                         <p class="text-nowrap text-lg">Date Format</p>
                         <div class="h-fit min-w-0 w-1/3">
                             <select id="date_format" class="w-full mr-1 rounded-sm text-center">
-                                <option value="ful">Full</option>
+                                <option value="full">Full</option>
                                 <option value="long">Long</option>
                                 <option value="medium">Medium</option>
                                 <option value="short">Short</option>
@@ -464,7 +477,7 @@
                         <p class="text-nowrap text-lg">Time Format</p>
                         <div class="h-fit min-w-0 w-1/3">
                             <select id="time_format" class="w-full mr-1 rounded-sm text-center">
-                                <option value="ful">Full</option>
+                                <option value="full">Full</option>
                                 <option value="long">Long</option>
                                 <option value="medium">Medium</option>
                                 <option value="short">Short</option>
@@ -581,7 +594,27 @@
                     <div class="flex h-fit justify-between gap-3">
                         <p class="text-nowrap text-lg">Hero Image Size</p>
                         <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
-                            <input id="hero_image_size" type="text" value="{{ config.fonts.hero_image_size }}" class="w-full text-right">
+                            <input id="hero_image_size" type="text" value="{{ config.hero.hero_image_size }}" class="w-full text-right">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Rotating Hero Text</p>
+                        <input id="rotate_hero" type="checkbox" {{ checks.crotate_hero }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Rotating Hero Above Text</p>
+                        <input id="rotate_hero_above" type="checkbox" {{ checks.crotate_hero_above }}>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Rotating Hero Options</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-2/3">
+                            <input id="rotate_hero_set" type="text" value="{{ pipe_hero }}" class="w-full text-right">
+                        </div>
+                    </div>
+                    <div class="flex h-fit justify-between gap-3">
+                        <p class="text-nowrap text-lg">Rotating Hero Above Options</p>
+                        <div class="h-fit container rounded-sm px-1 min-w-0 w-2/3">
+                            <input id="rotate_hero_above_set" type="text" value="{{ pipe_hero_above }}" class="w-full text-right">
                         </div>
                     </div>
                     <div class="my-2">
@@ -712,20 +745,20 @@
     </div>
     <!-- Hero -->
     <div class="flex flex-col items-center w-fit {{ carded.hero }}"> 
-        <p class="text-center text-6xl {{ shows.others.show_hero_text_above }} hero_text_above">{{ config.hero.hero_text_above }}</p>
-        <div id="hero_margin_above" style="height: {{ shows.margins.hero_margin_above }}px; min-height: {{ shows.margins.hero_margin_above }}px;"></div>
+        <p id="hero_text_above_element" class="text-center text-6xl {{ shows.others.show_hero_text_above }} hero_text_above">{{ config.hero.hero_text_above }}</p>
+        <div style="height: {{ shows.margins.hero_margin_above }}px; min-height: {{ shows.margins.hero_margin_above }}px;"></div>
         <div class="flex justify-center items-center " style="height: {{ shows.hero_image_size }}px;"><img src="{{ shows.others.show_hero_image }}" class="rounded-lg"></div>
-        <div id="hero_margin" style="height: {{ shows.margins.hero_margin }}px; min-height: {{ shows.margins.hero_margin }}px;"></div>
-        <p class="text-center text-6xl {{ shows.others.show_hero_text }} hero_text">{{ config.hero.hero_text }}</p>
+        <div style="height: {{ shows.margins.hero_margin }}px; min-height: {{ shows.margins.hero_margin }}px;"></div>
+        <p id="hero_text_element" class="text-center text-6xl {{ shows.others.show_hero_text }} hero_text">{{ config.hero.hero_text }}</p>
     </div>
     <!-- Search Bar -->
-    <div id="search_margin" style="height: {{ shows.margins.search_margin }}px; min-height: {{ shows.margins.search_margin }}px;"></div>
+    <div  style="height: {{ shows.margins.search_margin }}px; min-height: {{ shows.margins.search_margin }}px;"></div>
     <div class="h-15 w-1/2 rounded-full container {{ shows.others.show_search }} p-2 pl-4 gap-1">
         <input id="searcht" type="text" placeholder="Search the Web" class="w-full"/>
         <button id="searchb" class="btn rounded-full w-15 flex justify-center items-center align-middle"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ config.fonts.text_color }}" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg></button>
     </div>
     <!-- bookmarks section -->
-    <div id="bookmarks_margin" style="height: {{ shows.margins.bookmarks_margin }}px; min-height: {{ shows.margins.bookmarks_margin }}px;"></div>
+    <div style="height: {{ shows.margins.bookmarks_margin }}px; min-height: {{ shows.margins.bookmarks_margin }}px;"></div>
     <div class="w-1/2 flex justify-center">
         <div class="{{ shows.others.show_bookmarks }} w-fit justify-center gap-2 flex-wrap gap-y-2 {{ carded.bookmarks }}">
             {% for bookmark in config.bookmarks.bookmarks %}
@@ -734,7 +767,7 @@
         </div>
     </div>
     <!-- DTW CM -->
-    <div id="dtw_margin" style="height: {{ shows.margins.dtw_margin }}px; min-height: {{ shows.margins.dtw_margin }}px;"></div>
+    <div  style="height: {{ shows.margins.dtw_margin }}px; min-height: {{ shows.margins.dtw_margin }}px;"></div>
     <div class="flex w-fit items-center justify-center {{ carded.cm }} dtw">
         <p id="center-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_cm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>

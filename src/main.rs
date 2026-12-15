@@ -84,6 +84,10 @@ struct Hero {
     show_hero_text_above: bool,
     carded: bool,
     hero_image_size: u32,
+    rotate_hero: bool,
+    rotate_hero_above: bool,
+    rotate_hero_set: Vec<String>,
+    rotate_hero_above_set: Vec<String>,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Fonts {
@@ -117,6 +121,8 @@ struct Checks {
     cdtw_carded: String,
     cshow_background_image: String,
     cautolaunch: String,
+    crotate_hero: String,
+    crotate_hero_above: String,
 }
 #[derive(Serialize)]
 struct Shows {
@@ -218,6 +224,20 @@ fn build_html(config: &Config) -> Option<String> {
                     }
                     str
             };
+            let pipe_hero = {
+                let mut str = String::new();
+                for i in &config.hero.rotate_hero_set {
+                    str += &format!("{} | ", i);
+                }
+                str
+            };
+            let pipe_hero_above = {
+                let mut str = String::new();
+                for i in &config.hero.rotate_hero_above_set {
+                    str += &format!("{} |", i);
+                }
+                str
+            };
             let others = ShowsOthers {
                 show_search: if config.search.show_search {String::from("flex")} else {String::from("hidden")},
                 show_hero_text: if config.hero.show_hero_text {String::from("block")} else {String::from("hidden")},
@@ -242,6 +262,8 @@ fn build_html(config: &Config) -> Option<String> {
                 cdtw_carded: if config.dtw.carded {String::from("checked")} else {String::new()},
                 chero_carded: if config.hero.carded {String::from("checked")} else {String::new()},
                 cautolaunch: if config.general.autolaunch {String::from("checked")} else {String::new()},
+                crotate_hero: if config.hero.rotate_hero {String::from("checked")} else {String::new()},
+                crotate_hero_above: if config.hero.rotate_hero_above {String::from("checked")} else {String::new()},
             };
             let separators = Separators {
                 show_separator_tr1: if config.dtw.show_separators && config.dtw.show_date && config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right") && config.dtw.date_location.to_lowercase() == String::from("top-right") {String::new()} else {String::from("hidden")},
@@ -311,6 +333,8 @@ fn build_html(config: &Config) -> Option<String> {
                 config => Value::from(Serde(config)),
                 background => background,
                 comma_bookmarks => comma_bookmarks,
+                pipe_hero => pipe_hero,
+                pipe_hero_above => pipe_hero_above,
             )) { Some(s) } else { None }
         } else { None }
     } else { None }
@@ -435,21 +459,12 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: rotating hero text, dropdowns, README (!)
+    // TODO: rotating hero text, README (!)
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
     // 3) add a menu to the settings dialog
     // 4) add values to build_html()
     // 5) add keys to homepage.toml
-
-    // change to dropdown:
-    // container border style
-    // button border style
-    // date format
-    // time format
-    // date location
-    // weather location
-    // time location
     while start_server() != false {}
 }
