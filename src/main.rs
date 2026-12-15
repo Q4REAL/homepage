@@ -459,7 +459,6 @@ fn start_server() -> bool {
 }
 
 fn main() {
-    // TODO: rotating hero text, README (!)
     // to add config options:
     // 1) add fields to the Config struct
     // 2) add fields to the config object in index
