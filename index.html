@@ -183,78 +183,78 @@
           apply.addEventListener("click", async () => {
             const config = {
                   general: {
-                      page_name: document.getElementById("page_name").value,
-                      favicon: document.getElementById("favicon").value,
-                      port: document.getElementById("port").value,
+                      page_name: document.getElementById("page_name").value || " ",
+                      favicon: document.getElementById("favicon").value || " ",
+                      port: document.getElementById("port").value || " ",
                       autolaunch: document.getElementById("autolaunch").checked
                   },
                   appearence: {
-                      button_border: document.getElementById("button_border").valueAsNumber,
-                      container_border: document.getElementById("container_border").valueAsNumber,
-                      background_color: document.getElementById("background_color").value,
-                      primary_color: document.getElementById("primary_color").value,
-                      secondary_color: document.getElementById("secondary_color").value,
-                      accent_color: document.getElementById("accent_color").value,
-                      background_image: document.getElementById("background_image").value,
+                      button_border: document.getElementById("button_border").valueAsNumber || 0,
+                      container_border: document.getElementById("container_border").valueAsNumber || 0,
+                      background_color: document.getElementById("background_color").value || " ",
+                      primary_color: document.getElementById("primary_color").value || " ",
+                      secondary_color: document.getElementById("secondary_color").value || " ",
+                      accent_color: document.getElementById("accent_color").value || " ",
+                      background_image: document.getElementById("background_image").value || " ",
                       show_background_image:document.getElementById("show_background_image").checked,
-                      container_border_style: document.getElementById("container_border_style").value,
-                      button_border_style: document.getElementById("button_border_style").value
+                      container_border_style: document.getElementById("container_border_style").value || " ",
+                      button_border_style: document.getElementById("button_border_style").value || " "
                   },
                   search: {
                       show_search: document.getElementById("show_search").checked,
-                      search_engine: document.getElementById("search_engine").value,
-                      search_margin: document.getElementById("search_margin").valueAsNumber
+                      search_engine: document.getElementById("search_engine").value || " ",
+                      search_margin: document.getElementById("search_margin").valueAsNumber || 0
                   },
                   bookmarks: {
                       show_bookmarks: document.getElementById("show_bookmarks").checked,
                       bookmarks: document.getElementById("bookmarks").value.split(";").map(i1 => i1.split(",").map(i2 => i2.trim()).filter(i2 => i2 !== "")).filter(i1 => i1.length > 0),
-                      bookmarks_margin: document.getElementById("bookmarks_margin").valueAsNumber,
+                      bookmarks_margin: document.getElementById("bookmarks_margin").valueAsNumber || 0,
                       carded: document.getElementById("bookmarks_carded").checked
                   },
                   dtw: {
                       show_weather: document.getElementById("show_weather").checked,
                       show_date: document.getElementById("show_date").checked,
                       show_time: document.getElementById("show_time").checked,
-                      date_format: document.getElementById("date_format").value,
-                      time_format: document.getElementById("time_format").value,
-                      date_location: document.getElementById("date_location").value,
-                      time_location: document.getElementById("time_location").value,
-                      weather_location: document.getElementById("weather_location").value,
+                      date_format: document.getElementById("date_format").value || " ",
+                      time_format: document.getElementById("time_format").value || " ",
+                      date_location: document.getElementById("date_location").value || " ",
+                      time_location: document.getElementById("time_location").value || " ",
+                      weather_location: document.getElementById("weather_location").value || " ",
                       hour24: document.getElementById("hour24").checked,
                       show_separators: document.getElementById("show_separators").checked,
-                      dtw_margin: document.getElementById("dtw_margin").valueAsNumber,
+                      dtw_margin: document.getElementById("dtw_margin").valueAsNumber || 0,
                       carded: document.getElementById("dtw_carded").checked
 
                   },
                   hero: {
                       show_hero_text: document.getElementById("show_hero_text").checked,
                       show_hero_image: document.getElementById("show_hero_image").checked,
-                      hero_image: document.getElementById("hero_image").value,
-                      hero_text: document.getElementById("hero_text").value,
+                      hero_image: document.getElementById("hero_image").value || " ",
+                      hero_text: document.getElementById("hero_text").value || " ",
                       show_hero_text_above: document.getElementById("show_hero_text_above").checked,
-                      hero_text_above: document.getElementById("hero_text_above").value,
-                      hero_margin: document.getElementById("hero_margin").valueAsNumber,
-                      hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber,
+                      hero_text_above: document.getElementById("hero_text_above").value || " ",
+                      hero_margin: document.getElementById("hero_margin").valueAsNumber || 0,
+                      hero_margin_above: document.getElementById("hero_margin_above").valueAsNumber || 0,
                       carded: document.getElementById("hero_carded").checked,
-                      hero_image_size: document.getElementById("hero_image_size").valueAsNumber,
+                      hero_image_size: document.getElementById("hero_image_size").valueAsNumber || 0,
                       rotate_hero: document.getElementById("rotate_hero").checked,
                       rotate_hero_above: document.getElementById("rotate_hero_above").checked,
-                      rotate_hero_set: document.getElementById("rotate_hero_set").value.split("|").map(i => i.trim()),
-                      rotate_hero_above_set: document.getElementById("rotate_hero_above_set").value.split("|").map(i => i.trim()),
+                      rotate_hero_set: document.getElementById("rotate_hero_set").value.split("|").map(i => i.trim()).filter(i1 => i1 !== ""),
+                      rotate_hero_above_set: document.getElementById("rotate_hero_above_set").value.split("|").map(i => i.trim()).filter(i1 => i1 !== ""),
                   },
                   fonts: {
-                      dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber,
-                      text_color: document.getElementById("text_color").value,
-                      text_size: document.getElementById("text_size").valueAsNumber,
-                      dtw_font: document.getElementById("dtw_font").value,
-                      hero_font: document.getElementById("hero_font").value,
-                      hero_font_above: document.getElementById("hero_font_above").value,
-                      text_font: document.getElementById("text_font").value,
-                      hero_text_above_size: document.getElementById("hero_text_above_size").valueAsNumber,
-                      hero_text_size: document.getElementById("hero_text_size").valueAsNumber,
-                      dtw_font_color: document.getElementById("dtw_font_color").value,
-                      hero_text_above_color: document.getElementById("hero_text_above_color").value,
-                      hero_text_color: document.getElementById("hero_text_color").value
+                      dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber || 0,
+                      text_color: document.getElementById("text_color").valueAsNumber || " ",
+                      text_size: document.getElementById("text_size").valueAsNumber || 0,
+                      dtw_font: document.getElementById("dtw_font").value || " ",
+                      hero_font: document.getElementById("hero_font").value || " ",
+                      hero_font_above: document.getElementById("hero_font_above").value || " ",
+                      text_font: document.getElementById("text_font").value || " ",
+                      hero_text_above_size: document.getElementById("hero_text_above_size").valueAsNumber || 0,
+                      hero_text_size: document.getElementById("hero_text_size").valueAsNumber || 0 || 0,
+                      dtw_font_color: document.getElementById("dtw_font_color").value || " ",
+                      hero_text_above_color: document.getElementById("hero_text_above_color").value || " ",
+                      hero_text_color: document.getElementById("hero_text_color").value || " "
                   }
               }
               await fetch("/update_toml", {
@@ -594,7 +594,7 @@
                     <div class="flex h-fit justify-between gap-3">
                         <p class="text-nowrap text-lg">Hero Image Size</p>
                         <div class="h-fit container rounded-sm px-1 min-w-0 w-1/3">
-                            <input id="hero_image_size" type="text" value="{{ config.hero.hero_image_size }}" class="w-full text-right">
+                            <input id="hero_image_size" type="number" value="{{ config.hero.hero_image_size }}" class="w-full text-right">
                         </div>
                     </div>
                     <div class="flex h-fit justify-between gap-3">
