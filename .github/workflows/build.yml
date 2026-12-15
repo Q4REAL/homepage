@@ -25,7 +25,7 @@ jobs:
         run: npm install
 
       - name: Build Tailwind
-        run: npx @tailwindcss/cli --cwd . -o ./static/output.css --minify
+        run: npx @tailwindcss/cli --cwd . -o ./output.css --minify
 
       - name: Build Rust
         run: cargo build --release
