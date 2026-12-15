@@ -22,7 +22,7 @@ jobs:
           node-version: 26
 
       - name: Install Tailwind
-        run: npm ci
+        run: npm install
 
       - name: Build Tailwind
         run: npx @tailwindcss/cli --cwd . -o ./static/output.css --minify
