@@ -88,7 +88,7 @@
             font-size: {{ config.fonts.hero_text_size }}px;
             color: {{ config.fonts.hero_text_color }};
         }
-        .hero_above_text {
+        .hero_text_above {
             font-family: 'hero_font_above', sans-serif;
             font-size: {{ config.fonts.hero_text_above_size }}px;
             color: {{ config.fonts.hero_text_above_color }};
@@ -244,7 +244,7 @@
                   },
                   fonts: {
                       dtw_font_size: document.getElementById("dtw_font_size").valueAsNumber || 0,
-                      text_color: document.getElementById("text_color").valueAsNumber || " ",
+                      text_color: document.getElementById("text_color").value || " ",
                       text_size: document.getElementById("text_size").valueAsNumber || 0,
                       dtw_font: document.getElementById("dtw_font").value || " ",
                       hero_font: document.getElementById("hero_font").value || " ",

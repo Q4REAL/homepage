@@ -1,93 +1,93 @@
-[general]
-page_name = "New Tab"
-favicon = ""
-port = "8000"
-autolaunch = false
-
 [appearence]
+accent_color = "oklch(90% 0.076 70.697)"
+background_color = "oklch(15% 0.08 209)"
+background_image = " "
 button_border = 0
-container_border = 1
-background_color = "#001e29"
-primary_color = "#003843"
-secondary_color = "#001e29"
-accent_color = "#ffd6a7"
-background_image = ""
-show_background_image = false
-container_border_style = "dashed"
 button_border_style = "dashed"
-
-[hero]
-hero_margin = 4
-hero_margin_above = 4
-show_hero_text = true
-show_hero_image = false
-hero_image = ""
-hero_text = "Homepage"
-show_hero_text_above = false
-hero_text_above = ""
-carded = true
-hero_image_size = 500
-rotate_hero = true
-rotate_hero_above = true
-rotate_hero_set = [
-    "1",
-    "2",
-    "3"
-]
-rotate_hero_above_set = [
-    "1",
-    "2",
-    "3"
-]
-
-[search]
-search_margin = 4
-show_search = true
-search_engine = "https://duckduckgo.com/?q="
+container_border = 1
+container_border_style = "dashed"
+primary_color = "oklch(30% 0.08 209)"
+secondary_color = "oklch(15% 0.08 209)"
+show_background_image = false
 
 [bookmarks]
-bookmarks_margin = 4
-show_bookmarks = true
 bookmarks = [
-    ["Homepage Github", "https://github.com/Q4REAL/homepage"],
+    [
+    "GitHub",
+    "https://github.com/",
+],
+    [
+    "Rust Docs",
+    "https://doc.rust-lang.org/",
+],
+    [
+    "MDN",
+    "https://developer.mozilla.org/",
+],
+    [
+    "Stack Overflow",
+    "https://stackoverflow.com/",
+],
+    [
+    "Crates.io",
+    "https://crates.io/",
+],
 ]
-carded = true
+bookmarks_margin = 9
+carded = false
+show_bookmarks = true
 
 [dtw]
-dtw_margin = 4
+carded = false
+date_format = "full"
+date_location = "top-left"
+dtw_margin = 0
+hour24 = true
 show_date = false
-show_time = true
-show_weather = false
-# full: Saturday, April 8, 2026
-# long: April 8, 2026
-# medium: Apr 8, 26
-# short: 4/8/26
-date_format = "long"
-# full: 12:03:34 PM Eastern Standard Time
-# long: 12:03:34 PM EST
-# medium: 12:03:34 PM
-# short: 12:03 PM
-time_format = "short"
-hour24 = false
 show_separators = true
-carded = true
-
-# top-right, bottom-left, bottom-right, center-middle, bottom-middle, top-middle
-date_location = "bottom-right"
+show_time = false
+show_weather = false
+time_format = "full"
 time_location = "top-right"
-weather_location = "bottom-left"
+weather_location = "top-right"
 
 [fonts]
-dtw_font = ""
-hero_font = ""
-hero_font_above = ""
-text_font = ""
-dtw_font_size = 30
-text_color = "#ffd6a7"
-text_size = 12
-hero_text_above_size = 70
-hero_text_size = 70
-dtw_font_color = "#ffd6a7"
-hero_text_above_color = "#ffd6a7"
-hero_text_color = "#ffd6a7"
+dtw_font = " "
+dtw_font_color = "oklch(90% 0.076 70.697)"
+dtw_font_size = 17
+hero_font = " "
+hero_font_above = " "
+hero_text_above_color = "oklch(90% 0.076 70.697)"
+hero_text_above_size = 20
+hero_text_color = "oklch(90% 0.076 70.697)"
+hero_text_size = 80
+text_color = "oklch(90% 0.076 70.697)"
+text_font = " "
+text_size = 14
 
+[general]
+autolaunch = false
+favicon = " "
+page_name = "Homepage"
+port = "8000"
+
+[hero]
+carded = false
+hero_image = " "
+hero_image_size = 500
+hero_margin = 0
+hero_margin_above = 0
+hero_text = "Homepage"
+hero_text_above = " "
+rotate_hero = false
+rotate_hero_above = false
+rotate_hero_above_set = []
+rotate_hero_set = []
+show_hero_image = false
+show_hero_text = true
+show_hero_text_above = false
+
+[search]
+search_engine = "https://duckduckgo.com/?q="
+search_margin = 25
+show_search = true
