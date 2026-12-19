@@ -1,0 +1,100 @@
+[appearence]
+accent_color = "oklch(0% 0 0)"
+background_color = "oklch(94.51% 0.179 104.32)"
+background_image = " "
+bookmarks_card_radius = 0
+bookmarks_radius = 0
+button_border = 0
+button_border_style = "solid"
+container_border = 1
+container_border_style = "solid"
+dtw_card_radius = 0
+hero_card_radius = 0
+hero_image_radius = 0
+primary_color = "oklch(94.51% 0.179 104.32)"
+search_bar_radius = 0
+secondary_color = "oklch(91.51% 0.179 104.32)"
+settings_radius = 0
+show_background_image = false
+
+[bookmarks]
+bookmarks = [
+    [
+    "GitHub",
+    "https://github.com/",
+],
+    [
+    "Rust Docs",
+    "https://doc.rust-lang.org/",
+],
+    [
+    "MDN",
+    "https://developer.mozilla.org/",
+],
+    [
+    "Stack Overflow",
+    "https://stackoverflow.com/",
+],
+    [
+    "Crates.io",
+    "https://crates.io/",
+],
+]
+bookmarks_margin = 9
+carded = true
+show_bookmarks = true
+
+[dtw]
+carded = true
+date_format = "full"
+date_location = "top-right"
+dtw_margin = 0
+hour24 = true
+show_date = false
+show_separators = true
+show_time = true
+show_weather = false
+time_format = "short"
+time_location = "top-right"
+weather_location = "top-right"
+
+[fonts]
+dtw_font = "" # Recomended: Orbitron (fonts.google.com/specimen/Orbitron)
+dtw_font_color = "oklch(0% 0 0)"
+dtw_font_size = 30
+hero_font = "" # Recomended: Orbitron (fonts.google.com/specimen/Orbitron)
+hero_font_above = "" # Recomended: Orbitron (fonts.google.com/specimen/Orbitron)
+hero_text_above_color = "oklch(0% 0 0)"
+hero_text_above_size = 20
+hero_text_color = "oklch(0% 0 0)"
+hero_text_size = 80
+text_color = "oklch(0% 0 0)"
+text_font = "" # Recomended: Orbitron (fonts.google.com/specimen/Orbitron)
+text_size = 14
+
+[general]
+autolaunch = false
+favicon = " "
+page_name = "Homepage"
+port = "8000"
+
+[hero]
+carded = true
+hero_image = " "
+hero_image_size = 500
+hero_margin = 0
+hero_margin_above = 0
+hero_text = "Homepage"
+hero_text_above = " "
+rotate_hero = false
+rotate_hero_above = false
+rotate_hero_above_set = []
+rotate_hero_set = []
+show_hero_image = false
+show_hero_text = true
+show_hero_text_above = false
+
+[search]
+search_engine = "https://duckduckgo.com/?q="
+search_margin = 25
+show_search = true

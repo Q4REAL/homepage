@@ -1,6 +1,6 @@
 <div align="center">
-    <img src="images/midnight.png" style="width: 200px;">
-    <img src="images/city.png" style="width: 200px;">
+    <img src="images/cyberpunk.png" style="width: 200px;">
+    <img src="images/caramel.png" style="width: 200px;">
     <img src="images/alps.png" style="width: 200px;">
 </div>
 
@@ -17,7 +17,7 @@ Windows: C:\\Users\\\<username>\\AppData\\Roaming\\q4r\\homepage\\
 
 MacOS: /Users/\<username>/Library/Application Support/dev.q4r.homepage/
 ## Configuration
-Homepage *must* have all of it's configuration options inside the toml or it will not run. The "All Options Explained" section contains information on all possible options, and the example toml in this repo contains a template to build off of. You can modify your config from the file or the built in settings manager.
+Homepage *must* have all of it's configuration options inside the toml or it will not run. The "All Options Explained" section contains information on all possible options. You can also download an example toml from the /examples folder on this repo, just make sure to rename it to homepage.toml
 ## Setting Homepage as the New Tab
 In order to set Homepage as your new tab URL, you may need to download a extension.
 ### Chromium-based (Google Chrome, Brave, Edge)
