@@ -38,6 +38,14 @@ struct Appearence {
     background_image: String,
     container_border_style: String,
     button_border_style: String,
+    
+    dtw_card_radius: u32,
+    hero_card_radius: u32,
+    hero_image_radius: u32,
+    bookmarks_radius: u32,
+    bookmarks_card_radius: u32,
+    search_bar_radius: u32,
+    settings_radius: u32,
 }
 #[derive(Deserialize, Serialize, Debug)]
 struct Search {
@@ -293,38 +301,38 @@ fn build_html(config: &Config) -> Option<String> {
                 hero_margin_above: if config.hero.show_hero_image && config.hero.show_hero_text_above {config.hero.hero_margin_above} else {0}
             };
             let carded = Carded {
-                hero: if (config.hero.show_hero_image || config.hero.show_hero_text || config.hero.show_hero_text_above) && config.hero.carded {String::from("container rounded-xl p-2 pb-3")} else {String::new()},
-                bookmarks: if config.bookmarks.show_bookmarks && config.bookmarks.carded {String::from("container rounded-xl p-2")} else {String::new()},
+                hero: if (config.hero.show_hero_image || config.hero.show_hero_text || config.hero.show_hero_text_above) && config.hero.carded {String::from("container  p-2 pb-3")} else {String::new()},
+                bookmarks: if config.bookmarks.show_bookmarks && config.bookmarks.carded {String::from("container p-2")} else {String::new()},
                 cm: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("center-middle")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("center-middle")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("center-middle"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
                 tr: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("top-right")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-right")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-right"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
                 tm: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("top-middle")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("top-middle")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("top-middle"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
                 bm: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-middle")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-middle")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-middle"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
                 br: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-right")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-right")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-right"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
                 bl: if config.dtw.carded && (
                     (config.dtw.show_date && config.dtw.date_location.to_lowercase() == String::from("bottom-left")) || 
                     (config.dtw.show_time && config.dtw.time_location.to_lowercase() == String::from("bottom-left")) || 
                     (config.dtw.show_weather && config.dtw.weather_location.to_lowercase() == String::from("bottom-left"))) 
-                    {String::from("container rounded-xl p-2 pt-1")} else {String::new()},
+                    {String::from("container p-2 pt-1")} else {String::new()},
             };
             if let Ok(s) = t.render(context!(
                 shows => Value::from(Serde(&Shows { separators: separators, margins: margins, others: others})),

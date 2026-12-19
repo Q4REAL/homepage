@@ -44,6 +44,12 @@ Safari has native support for this. Open safari and select Safari -> Settings ->
 - **Use Image Instead of Color (show_background_image)**: Uses the specified image instead of a color for the background.
 - **Container Border Style (container_border_style)**: The border style of containers and cards. Accepts any CSS border style.
 - **Button Border Style (button_border_style)**: The border style of Buttons. Accepts any CSS border style.
+- **Hero Card Border Radius (hero_card_radius)**: The radius of the border of the hero card in pixels.
+- **Hero Image Radius (bookmarks_radius)**: The radius of the border of the hero image in pixels.
+- **Bookmarks Border Radius**: The radius of the border of the bookmark buttons in pixels.
+- **Bookmarks Card Border Radius (bookmarks_card_radius)**: The radius of the border of the bookmarks card in pixels.
+- **Search Bar Border Radius**: The radius of the border of the search bar and its button in pixels.
+- **Settings Border Radius (settings_radius)**: The radius of the border of the settings dialog and button in pixels.
 ## Search
 - **Show Search (show_search)**: Whether to show or hide search.
 - **Search Engine URL (search_engine)**: The url for the search engine the search bar will use. The text entered into the bar is escaped and concatinated onto this url. Search urls usually end in ?q= (eg, https://google.com/?q=).

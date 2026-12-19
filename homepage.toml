@@ -9,6 +9,13 @@ container_border_style = "dashed"
 primary_color = "oklch(30% 0.08 209)"
 secondary_color = "oklch(15% 0.08 209)"
 show_background_image = false
+dtw_card_radius = 12
+hero_card_radius = 12
+hero_image_radius = 12
+bookmarks_radius = 12
+bookmarks_card_radius = 12
+search_bar_radius = 999
+settings_radius = 12
 
 [bookmarks]
 bookmarks = [
