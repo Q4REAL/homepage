@@ -1,10 +1,7 @@
-<div style="display: flex; justify-content: center; align-items: center; flex-direction: column;">
-    <div style="display: flex; justify-content: center;">
-        <img src="images/midnight.png" style="width: 200px;">
-        <img src="images/city.png" style="width: 200px;">
-        <img src="images/alps.png" style="width: 200px;">
-    </div>
-    <p style="font-size: 2.5em; text-align: center;">Homepage: A little localhost homepage for your browser.</p>
+<div align="center">
+    <img src="images/midnight.png" style="width: 200px;">
+    <img src="images/city.png" style="width: 200px;">
+    <img src="images/alps.png" style="width: 200px;">
 </div>
 
 # Homepage: A little localhost homepage for your browser. 
