@@ -700,46 +700,44 @@
         <p class="text-center mt-2 w-fit p-1 container rounded-xl">Check out the <a href="github.com/q4real/homepage" style="text-decoration: underline;">Github</a> for an in-depth explaination of these options</p>
     </div>
     <!-- Top Bar -->
-    <div class="top-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
-        <div class="flex">
+        <div class="fixed top-2 left-2">
             <button id="bar-tog" class="btn rounded-xl justify-center align-middle items-center p-1"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="{{ config.fonts.text_color }}" viewBox="0 0 256 256"><path d="M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z"></path></svg></button>
         </div>
-        <div class="flex w-fit items-center justify-center {{ carded.tm }} dtw">
+        <div class="flex w-fit items-center justify-center {{ carded.tm }} dtw fixed top-2 left-1/2 -translate-x-1/2 h-fit">
             <p id="top-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_tm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_tm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-middle-weather" style="font-size: {{ config.dtw.dtw_font_size }}px">
         </div>
-        <div class="flex w-fit items-center justify-center {{ carded.tr }} dtw">
+        <div class="flex w-fit items-center justify-center {{ carded.tr }} dtw fixed top-2 right-2 h-fit">
             <p id="top-right-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tr1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_tr1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-right-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_tr2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_tr2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="top-right-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
     </div>
     <!-- Bottom Bar -->
-    <div class="bottom-0 left-0 absolute z-2 flex justify-between items-center w-full p-2">
-        <div class="flex w-fit items-center justify-center {{ carded.bl }} dtw">
+        <div class="flex w-fit items-center justify-center {{ carded.bl }} dtw fixed bottom-2 left-2 h-fit">
             <p id="bottom-left-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bl1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_bl1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-left-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bl2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_bl2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-left-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
-        <div class="flex w-fit items-center justify-center {{ carded.bm }} dtw">
+        <div class="flex w-fit items-center justify-center {{ carded.bm }} dtw fixed bottom-2 left-1/2 -translate-x-1/2 h-fit">
             <p id="bottom-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_bm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_bm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_bm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-middle-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
-        <div class="flex w-fit items-center justify-center {{ carded.br }} dtw">
+        <div class="flex w-fit items-center justify-center {{ carded.br }} dtw fixed bottom-2 right-0 h-fit">
             <p id="bottom-right-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_br1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_br1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-right-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-            <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_br2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+            <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_br2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
             <p id="bottom-right-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
         </div>
     </div>
@@ -768,11 +766,11 @@
     </div>
     <!-- DTW CM -->
     <div  style="height: {{ shows.margins.dtw_margin }}px; min-height: {{ shows.margins.dtw_margin }}px;"></div>
-    <div class="flex w-fit items-center justify-center {{ carded.cm }} dtw">
+    <div class="flex w-fit items-center justify-center {{ carded.cm }} dtw h-fit">
         <p id="center-middle-time" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-        <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_cm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+        <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_cm1 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
         <p id="center-middle-date" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
-        <div class="mx-2 w-0.5 h-[2em] {{ shows.separators.show_separator_cm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
+        <div class="mx-2 w-0.5 h-[1em] {{ shows.separators.show_separator_cm2 }}" style="background-color: {{ config.appearence.accent_color }};"></div>
         <p id="center-middle-weather" style="font-size: {{ config.dtw.dtw_font_size }}px"></p>
     </div>
 </body>
